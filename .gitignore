@@ -27,3 +27,6 @@ docs/pyqgis_cookbook/
 Thumbs.db
 cache_rutas/
 cache/
+
+# ── Versión instalada por "Buscar actualizaciones" ──
+.version

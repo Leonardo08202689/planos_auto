@@ -10,6 +10,24 @@ import urllib.request
 import zipfile
 
 _ZIP_URL = "https://github.com/Leonardo08202689/planos_auto/archive/refs/heads/main.zip"
+# Devuelve solo el SHA del último commit de main, en texto plano
+URL_ULTIMA_VERSION = "https://api.github.com/repos/Leonardo08202689/planos_auto/commits/main"
+_ARCHIVO_VERSION = ".version"
+
+
+def version_local(base: str):
+    """
+    SHA del commit instalado, "" si se desconoce (instalación desde ZIP sin
+    actualizar nunca) o None si la carpeta es un clon de git: ahí se
+    actualiza con git pull y no tiene caso avisar.
+    """
+    if os.path.exists(os.path.join(base, ".git")):
+        return None
+    try:
+        with open(os.path.join(base, _ARCHIVO_VERSION), encoding="utf-8") as fh:
+            return fh.read().strip()
+    except OSError:
+        return ""
 
 
 def buscar_actualizacion(base: str) -> None:
@@ -35,6 +53,8 @@ def buscar_actualizacion(base: str) -> None:
         try:
             with zipfile.ZipFile(ruta_zip) as zf:
                 zf.extractall(tmp)
+                # GitHub guarda el SHA del commit como comentario del ZIP
+                sha = zf.comment.decode("ascii", "ignore").strip()
         except zipfile.BadZipFile:
             raise RuntimeError(
                 "El archivo descargado no es un ZIP válido; inténtalo de nuevo."
@@ -53,3 +73,6 @@ def buscar_actualizacion(base: str) -> None:
         origen = os.path.join(tmp, candidatos[0])
 
         shutil.copytree(origen, base, dirs_exist_ok=True)
+        if sha:
+            with open(os.path.join(base, _ARCHIVO_VERSION), "w", encoding="utf-8") as fh:
+                fh.write(sha)
