@@ -7,7 +7,6 @@ antes de exportarla. No cambia QUÉ datos se muestran, solo CÓMO se ven:
   Mapa
     · Proyección métrica (UTM) conservando centro y escala.
     · Satélite atenuado (copia de la capa, el original no se toca).
-    · Relieve sombreado del CEM (opcional, solo a escala de detalle).
     · Capas temáticas más transparentes con borde blanco; etiquetas con halo
       en lugar de recuadro.
     · Polígono del proyecto en rojo con relleno suave.
@@ -29,17 +28,14 @@ el estilo de la plantilla: este módulo nunca debe tumbar una corrida.
 """
 
 import math
-import os
 import re
 import traceback
 
 from qgis.PyQt.QtCore import QPointF, QSizeF, Qt
-from qgis.PyQt.QtGui import QColor, QFont, QPainter, QPolygonF
+from qgis.PyQt.QtGui import QColor, QFont, QPolygonF
 
 from qgis.core import (
     Qgis,
-    QgsBilinearRasterResampler,
-    QgsContrastEnhancement,
     QgsCoordinateReferenceSystem,
     QgsCoordinateTransform,
     QgsDistanceArea,
@@ -67,12 +63,10 @@ from qgis.core import (
     QgsFeatureRequest,
     QgsProperty,
     QgsSimpleLineSymbolLayer,
-    QgsRasterLayer,
     QgsRectangle,
     QgsRuleBasedLabeling,
     QgsRuleBasedRenderer,
     QgsScaleBarSettings,
-    QgsSingleBandGrayRenderer,
     QgsSingleSymbolRenderer,
     QgsTextBufferSettings,
     QgsTextFormat,
@@ -90,16 +84,8 @@ DEFAULTS = {
     "fuente_texto": "Ubuntu Sans",
     "color_acento": "#08306b",
     "opacidad_tematica": 0.5,
-    # Relieve sombreado: ruta local al CEM (GeoTIFF). Si está vacía se lee
-    # el CEM de la base ('cem_postgis', esquema.tabla); ambos vacíos = sin relieve.
-    "cem_ruta": "",
-    "cem_postgis": "cartografia_base.cem_sonora_15m",
-    "relieve_escala_max": 100000,
-    "relieve_exageracion": 2.0,
-    "relieve_opacidad": 0.38,
     # Escala a partir de la cual una figura se trata como "estatal".
     "escala_figura_estatal": 500000,
-    "fuente_cem": "Relieve sombreado: Continuo de Elevaciones Mexicano (CEM) 15 m, INEGI.",
 }
 
 _NICE_KM = [0.01, 0.02, 0.05, 0.1, 0.2, 0.25, 0.5, 1, 2, 2.5, 5, 10, 20, 25, 50, 100, 200]
@@ -301,77 +287,6 @@ def _satelite(project, base, variante):
         return c
 
     return _capa_cacheada(project, f"[estilo] Satélite {variante}", fabrica)
-
-
-def _cem_postgis(opts):
-    """Cadena GDAL 'PG:' al CEM guardado en PostGIS (mode=2: la tabla de
-    teselas se lee como un solo ráster)."""
-    tabla = opts.get("cem_postgis")
-    pg = opts.get("_pg") or {}
-    if not tabla or "." not in tabla or not pg.get("host"):
-        return None
-    esquema, nombre = tabla.split(".", 1)
-    partes = [f"host={pg['host']}", f"port={pg.get('port', 5432)}",
-              f"dbname={pg.get('dbname', '')}", f"user={pg.get('user', '')}"]
-    if pg.get("password"):
-        partes.append(f"password={pg['password']}")
-    partes += [f"schema={esquema}", f"table={nombre}", "column=rast", "mode=2"]
-    return "PG:" + " ".join(partes)
-
-
-def _relieve(project, map_item, opts, ctx, nombre, log):
-    """Recorta el CEM al encuadre (con margen), lo pasa al CRS del mapa y
-    calcula un hillshade multidireccional. Devuelve la capa o None."""
-    ruta = opts.get("cem_ruta")
-    if ruta and not os.path.exists(ruta):
-        log.warning(f" → CEM no encontrado ({ruta}); se usa el de la base.")
-        ruta = None
-    if not ruta:
-        ruta = _cem_postgis(opts)
-    if not ruta:
-        return None
-    import processing  # noqa: import tardío (solo dentro de QGIS)
-
-    carpeta = os.path.join(ctx["output_dir"], "_relieve")
-    os.makedirs(carpeta, exist_ok=True)
-    e = QgsRectangle(map_item.extent())
-    e.grow(max(e.width(), e.height()) * 0.08)
-    crs = map_item.crs().authid()
-    ext = f"{e.xMinimum()},{e.xMaximum()},{e.yMinimum()},{e.yMaximum()} [{crs}]"
-    dem = os.path.join(carpeta, f"cem_{nombre}.tif")
-    hs = os.path.join(carpeta, f"relieve_{nombre}.tif")
-    try:
-        processing.run("gdal:warpreproject", {
-            "INPUT": ruta, "SOURCE_CRS": None, "TARGET_CRS": crs, "RESAMPLING": 1,
-            "TARGET_RESOLUTION": 15, "TARGET_EXTENT": ext, "TARGET_EXTENT_CRS": crs,
-            "DATA_TYPE": 0, "OUTPUT": dem,
-        })
-        processing.run("gdal:hillshade", {
-            "INPUT": dem, "BAND": 1, "Z_FACTOR": float(opts["relieve_exageracion"]),
-            "SCALE": 1, "AZIMUTH": 315, "ALTITUDE": 40, "MULTIDIRECTIONAL": True,
-            "COMBINED": False, "COMPUTE_EDGES": True, "OUTPUT": hs,
-        })
-    except Exception as exc:  # GDAL ausente, CEM corrupto, etc.
-        log.warning(f" → No se pudo calcular el relieve: {exc}")
-        return None
-
-    capa = QgsRasterLayer(hs, "Relieve sombreado")
-    if not capa.isValid():
-        return None
-    ren = QgsSingleBandGrayRenderer(capa.dataProvider(), 1)
-    ce = QgsContrastEnhancement(capa.dataProvider().dataType(1))
-    ce.setMinimumValue(60)
-    ce.setMaximumValue(230)
-    ce.setContrastEnhancementAlgorithm(QgsContrastEnhancement.StretchToMinimumMaximum)
-    ren.setContrastEnhancement(ce)
-    ren.setOpacity(float(opts["relieve_opacidad"]))
-    capa.setRenderer(ren)
-    capa.setBlendMode(QPainter.CompositionMode_Multiply)
-    capa.resampleFilter().setZoomedInResampler(QgsBilinearRasterResampler())
-    project.addMapLayer(capa, False)
-    if ctx.get("grupo_plano") is not None:
-        ctx["grupo_plano"].addLayer(capa)
-    return capa
 
 
 def _poligono_proyecto(project, ctx):
@@ -672,9 +587,9 @@ def _unificar_fuente(labeling, familia):
 
 def _estilizar_mapa(comp, map_item, cfg_capa, opts, ctx, log):
     """Devuelve dict con lo que el panel necesita saber (capas para la
-    leyenda, si es estatal, si hubo relieve)."""
+    leyenda, si es estatal)."""
     project = ctx["project"]
-    info = {"estatal": False, "relieve": False, "capas_leyenda": [], "tematica": None}
+    info = {"estatal": False, "capas_leyenda": [], "tematica": None}
 
     # 1. CRS métrico conservando centro y escala
     crs = QgsCoordinateReferenceSystem(opts["crs_mapa"])
@@ -813,11 +728,6 @@ def _estilizar_mapa(comp, map_item, cfg_capa, opts, ctx, log):
     elif base is not None:
         idx = capas.index(base)
         capas[idx] = _satelite(project, base, "detalle")
-        if escala <= float(opts["relieve_escala_max"]) and not cfg_capa.get("sin_relieve"):
-            hs = _relieve(project, map_item, opts, ctx, cfg_capa.get("nombre_capa", "plano"), log)
-            if hs is not None:
-                capas.insert(idx, hs)
-                info["relieve"] = True
 
     map_item.setLayers(capas)
     map_item.setKeepLayerSet(True)
@@ -1099,8 +1009,6 @@ def _panel_lateral(comp, ids, map_item, info, cfg, cfg_capa, opts, ctx, log):
               X, y + 5.5, W, 5, _fmt(opts, 8.5 if plano else 6.3, True), item=lbl_crs)
     lbl_f = comp.itemById(ids.get("lbl_fuente", "lbl_fuente"))
     fuente = (cfg_capa.get("fuente") or "").strip()
-    if info.get("relieve") and opts["fuente_cem"] not in fuente:
-        fuente = f"{fuente} {opts['fuente_cem']}".strip()
     if fuente:
         _etiqueta(comp, opts, ids.get("lbl_fuente", "lbl_fuente"), "FUENTES: " + fuente,
                   X + 3, y + 12, W - 6, y_sep3 - (y + 12) - 1.5,
@@ -1310,7 +1218,6 @@ def aplicar_estilo_moderno(comp, cfg, cfg_capa, ids, ctx, log) -> None:
     opts = _opciones(cfg)
     if not opts:
         return
-    opts["_pg"] = cfg.get("pg") or {}
     try:
         map_item = comp.itemById(ids.get("mapa", "mapa_principal"))
         if map_item is None:

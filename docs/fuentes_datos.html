@@ -141,7 +141,6 @@ const INST = {
 const GRUPOS = [
   {id:"planos",  titulo:"Planos corporativos", nota:"Base de todo proyecto"},
   {id:"figuras", titulo:"Figuras",             nota:"Contexto regional"},
-  {id:"relieve", titulo:"Relieve",             nota:"Sombreado de los planos"},
   {id:"inegi",   titulo:"Capas base INEGI",    nota:"Esquema inegi · Sonora completo · EPSG:6372"},
 ];
 const D = [
@@ -192,10 +191,6 @@ const D = [
   {g:"figuras", capa:"UAB nacional", color:"#8a5a00", escala:"", inst:["SEMARNAT"], anio:"",
    tablas:["uab_nacional"],
    desc:"Unidades Ambientales Biofísicas del Modelo de Ordenamiento Ecológico General del Territorio (MOEGT).", links:[]},
-
-  {g:"relieve", capa:"Continuo de Elevaciones Mexicano (Sonora)", color:"#6d5843", escala:"15 m", inst:["INEGI"], anio:"",
-   tablas:["cartografia_base.cem_sonora_15m"],
-   desc:"Modelo digital de elevación de Sonora a 15 m de resolución; de él se calcula el sombreado (hillshade) de los planos de escala detallada.", links:[]},
 
   {g:"inegi", capa:"Colonias y asentamientos humanos", color:"#7b4fa0", escala:"", inst:["INEGI"], anio:"2025",
    tablas:["inegi.colonias"],

@@ -19,7 +19,6 @@ from qgis.PyQt.QtNetwork import QNetworkReply, QNetworkRequest
 from qgis.PyQt.QtGui import QBrush, QColor, QDesktopServices
 from qgis.PyQt.QtWidgets import (
     QAbstractItemView,
-    QCheckBox,
     QComboBox,
     QDialog,
     QFileDialog,
@@ -163,7 +162,6 @@ class DialogoPlanos(QDialog):
 
         self.setWindowTitle("Planos Auto — Generador")
         self.resize(760, 800)
-        self._cem_ruta = ""
         self._construir_ui()
         if not os.path.exists(os.path.join(base, ".env")):
             QMessageBox.information(
@@ -286,17 +284,11 @@ class DialogoPlanos(QDialog):
         self.combo_estilo = QComboBox()
         self.combo_estilo.addItems(["Moderno", "Clásico"])
         self.combo_estilo.setToolTip(
-            "Moderno: panel lateral, imagen satelital suavizada y relieve "
+            "Moderno: panel lateral e imagen satelital suavizada "
             "(core/estilo_moderno.py).\nClásico: las plantillas tal cual, "
             "como se generaban antes del estilo moderno."
         )
-        self.combo_estilo.currentIndexChanged.connect(
-            lambda i: self.chk_relieve.setEnabled(i == 0)
-        )
         fila_opts.addWidget(self.combo_estilo)
-        fila_opts.addSpacing(14)
-        self.chk_relieve = QCheckBox("Relieve (CEM)")
-        fila_opts.addWidget(self.chk_relieve)
         fila_opts.addStretch()
         fila_opts.addWidget(QLabel("Resolución"))
         self.spin_dpi = QSpinBox()
@@ -548,7 +540,6 @@ class DialogoPlanos(QDialog):
         env = leer_env(os.path.join(self.base, ".env"))
         ok = False
         error = "Falta configurar el servidor"
-        self._cem_ruta = env.get("CEM_RUTA", "")
         if env.get("PG_HOST"):
             try:
                 import psycopg2
@@ -644,7 +635,6 @@ class DialogoPlanos(QDialog):
             return
 
         self.spin_dpi.setValue(cfg.get("dpi", 200))
-        self._cargar_opciones_estilo(cfg)
         self.lista_capas.blockSignals(True)
         for capa in cfg.get("capas", []):
             if not capa.get("nombre_plano"):
@@ -671,15 +661,6 @@ class DialogoPlanos(QDialog):
             self.lista_capas.addTopLevelItem(item)
         self.lista_capas.blockSignals(False)
         self._actualizar_conteo()
-
-    def _cargar_opciones_estilo(self, cfg_proyecto: dict):
-        """Casilla de relieve: el CEM se lee de la base (o de CEM_RUTA)."""
-        self.chk_relieve.setChecked(True)
-        self.chk_relieve.setEnabled(self.combo_estilo.currentIndex() == 0)
-        self.chk_relieve.setToolTip(
-            "Sombreado de relieve a partir del Continuo de Elevaciones "
-            "Mexicano (CEM 15 m) en los planos de escala detallada."
-        )
 
     def _marcar_todo(self, marcado: bool):
         estado = Qt.Checked if marcado else Qt.Unchecked
@@ -767,15 +748,9 @@ class DialogoPlanos(QDialog):
         from generar_planos import generar_composiciones
 
         cfg = cargar_config(self.base, proyecto, solo_capas=solo_capas, dpi=dpi)
-        # Tipo de plano y relieve: solo afectan esta corrida, no tocan los JSON.
-        em = cfg.get("estilo_moderno")
+        # Tipo de plano: solo afecta esta corrida, no toca los JSON.
         if self.combo_estilo.currentIndex() == 1:
             cfg["estilo_moderno"] = {"activo": False}
-        elif isinstance(em, dict):
-            em = dict(em)
-            if not self.chk_relieve.isChecked():
-                em["cem_ruta"] = em["cem_postgis"] = ""
-            cfg["estilo_moderno"] = em
 
         # Pre-verificación con mensaje claro (el generador también valida,
         # pero su error quedaría solo como una línea en el log)

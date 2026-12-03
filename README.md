@@ -485,7 +485,6 @@ muestran, solo cómo se ven:
 | Dónde | Qué hace |
 |---|---|
 | Mapa | Lo pasa a UTM (`crs_mapa`) conservando centro y escala; satélite atenuado; capas temáticas más transparentes con borde blanco; etiquetas con halo en vez de recuadro; polígono del proyecto en rojo con relleno suave |
-| Relieve | Si hay `CEM_RUTA` en el `.env` y la escala es ≤ `relieve_escala_max`, recorta el CEM al encuadre, lo reproyecta y agrega un hillshade multidireccional en modo *multiplicar* |
 | Figuras estatales | A escala ≥ `escala_figura_estatal`: vela en blanco todo lo que no es el estado, contorno estatal negro y resalta la unidad que contiene al proyecto o la más cercana (con su distancia en la leyenda) |
 | `Plantilla_Corporativa` y `Plantilla_figuras` | Panel lateral en un solo recuadro con separadores finos: 2 mapitas, simbología alineada a la izquierda, bloque técnico (barra en km, coordenadas, fuentes) y cuadro de título con jerarquía |
 | `Plantilla_Figurasv2` | Franja de simbología a dos columnas y pie de tres columnas (logo · título · proyección y fecha); barra de escala de línea con halo sobre el mapa |
@@ -500,9 +499,6 @@ cualquier campo o apagarlo con `"estilo_moderno": false`:
   "fuente_texto":          "Ubuntu Sans",
   "color_acento":          "#08306b",
   "opacidad_tematica":     0.5,
-  "relieve_escala_max":    100000,
-  "relieve_exageracion":   2.0,
-  "relieve_opacidad":      0.38,
   "escala_figura_estatal": 500000
 }
 ```
@@ -512,7 +508,6 @@ Campos por plano que usa el estilo:
 | Campo | Efecto |
 |---|---|
 | `"solo_contorno": true` | La capa temática se dibuja solo con contorno punteado y relleno casi transparente (útil para subcuencas, que cubren todo el encuadre) |
-| `"sin_relieve": true` | No agrega relieve sombreado a ese plano |
 | `"figura_estatal": true` | Fuerza el tratamiento estatal aunque la escala sea menor |
 | `"color_resaltado": "49,130,189"` | Color de la unidad resaltada en figuras estatales |
 
@@ -544,7 +539,6 @@ PG_USER=qgis_user
 PG_PASSWORD=tu_contraseña
 OUTPUT_BASE=/ruta/a/planos_salida
 LOGO_RUTA=/ruta/al/logo.jpg   # opcional, usa assets/logo_sinergia.jpg por defecto
-CEM_RUTA=/ruta/al/cem.tif     # opcional, relieve sombreado del estilo moderno
 ```
 
 ## Acceso a la base de datos (otras computadoras)
