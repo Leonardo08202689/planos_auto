@@ -90,7 +90,8 @@ flowchart LR
 > **Actualizaciones:** el botón **"Buscar actualizaciones…"** dentro del plugin
 > descarga la versión más reciente de GitHub y la aplica solo, sin tocar tu
 > conexión, tus proyectos ni tus planos ya generados. Después hay que cerrar y
-> volver a abrir QGIS para que tome el código nuevo.
+> volver a abrir QGIS para que tome el código nuevo. Cuando hay una versión
+> nueva en GitHub, el botón se pone amarillo: **"⬆ Hay una versión nueva"**.
 
 <details>
 <summary>Instalación por terminal (equivalente)</summary>

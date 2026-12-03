@@ -13,7 +13,9 @@ import os
 import sys
 import traceback
 
+from qgis.core import QgsNetworkAccessManager
 from qgis.PyQt.QtCore import QCoreApplication, Qt, QUrl
+from qgis.PyQt.QtNetwork import QNetworkReply, QNetworkRequest
 from qgis.PyQt.QtGui import QBrush, QColor, QDesktopServices
 from qgis.PyQt.QtWidgets import (
     QAbstractItemView,
@@ -69,6 +71,11 @@ QPushButton#primario {{
 }}
 QPushButton#primario:hover {{ background: #0b4290; }}
 QPushButton#primario:disabled {{ background: #9fb0c6; }}
+QPushButton#aviso {{
+    border: 1px solid #e0a100; border-radius: 6px; background: #fff4d6;
+    padding: 6px 12px; color: #6b4e00; font-weight: 600;
+}}
+QPushButton#aviso:hover {{ background: #ffeab0; }}
 QTreeWidget {{
     border: 1px solid #e3e8ee; border-radius: 6px;
     alternate-background-color: #f7f9fb; background: white;
@@ -124,6 +131,9 @@ def _abrir_en_navegador_linux(ruta: str) -> bool:
 
 _SOLO_PLANTILLA = "— Ninguno (usar la plantilla) —"
 
+# SHA de la última versión en GitHub: se pregunta una vez por sesión de QGIS
+_version_remota = None
+
 
 class _HandlerLogQt(logging.Handler):
     """Redirige los registros del logger 'Composiciones' al panel de texto."""
@@ -165,6 +175,7 @@ class DialogoPlanos(QDialog):
         else:
             self._verificar_conexion()
         self._cargar_proyectos()
+        self._revisar_version()
 
     # ── UI ────────────────────────────────────────────────────────────────────
 
@@ -483,10 +494,53 @@ class DialogoPlanos(QDialog):
             QMessageBox.critical(self, "Buscar actualizaciones", str(e))
             return
         self.unsetCursor()
+        self._aviso_actualizacion(False)
         QMessageBox.information(
             self, "Buscar actualizaciones",
             "Listo. Cierra y vuelve a abrir QGIS para que se apliquen los cambios."
         )
+
+    def _revisar_version(self):
+        """Pregunta a GitHub en segundo plano si hay una versión más nueva;
+        sin internet o con error simplemente no avisa."""
+        from .actualizar import URL_ULTIMA_VERSION, version_local
+
+        self._version_local = version_local(self.base)
+        if self._version_local is None:
+            return
+        if _version_remota:
+            self._marcar_version(_version_remota)
+            return
+        req = QNetworkRequest(QUrl(URL_ULTIMA_VERSION))
+        req.setRawHeader(b"Accept", b"application/vnd.github.sha")
+        self._reply_version = QgsNetworkAccessManager.instance().get(req)
+        self._reply_version.finished.connect(self._fin_revisar_version)
+
+    def _fin_revisar_version(self):
+        global _version_remota
+        reply = self._reply_version
+        if reply.error() == QNetworkReply.NoError:
+            sha = bytes(reply.readAll()).decode("ascii", "ignore").strip()
+            if len(sha) == 40:
+                _version_remota = sha
+                self._marcar_version(sha)
+        reply.deleteLater()
+
+    def _marcar_version(self, sha: str):
+        if sha != self._version_local:
+            self._aviso_actualizacion(True)
+
+    def _aviso_actualizacion(self, hay_nueva: bool):
+        btn = self.btn_actualizar
+        btn.setText("⬆ Hay una versión nueva" if hay_nueva else "Buscar actualizaciones")
+        btn.setObjectName("aviso" if hay_nueva else "plano_btn")
+        btn.setToolTip(
+            "Hay cambios nuevos del programa en GitHub (capas, plantillas o "
+            "correcciones). Clic para actualizar." if hay_nueva else ""
+        )
+        # El estilo va por objectName: hay que repulir para que se aplique
+        btn.style().unpolish(btn)
+        btn.style().polish(btn)
 
     def _verificar_conexion(self):
         from core.utils import leer_env
