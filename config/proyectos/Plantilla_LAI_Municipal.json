@@ -33,7 +33,7 @@
       "fuente":         "Vialidades: Conjunto Nacional de Información Topográfica escala 1:50 000 (CNIT50k). INEGI."
     },
     {
-      "tabla_postgis":   "Vegetacion",
+      "tabla_postgis":   "vegetacion_serie8",
       "nombre_plano":    "PLANO. TIPO DE VEGETACIÓN",
       "nombre_capa":     "Vegetacion",
       "titulo_capa":     "TIPOS DE VEGETACIÓN",
@@ -41,7 +41,7 @@
       "campo_categoria": "descripcio",
       "campo_etiqueta":  "descripcio",
       "paleta":          "vegetacion",
-      "fuente":          "Conjunto de datos vectoriales de uso del suelo y vegetación. Escala 1:250 000. Serie VII. Conjunto Nacional. INEGI, 2018."
+      "fuente":          "Conjunto de datos vectoriales de Uso del Suelo y Vegetación. Escala 1:250 000. Serie VIII. Capa unión. INEGI, 2026."
     },
     {
       "tipo":           "raster",
