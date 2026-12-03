@@ -1024,9 +1024,11 @@ def _panel_lateral(comp, ids, map_item, info, cfg, cfg_capa, opts, ctx, log):
             comp.removeLayoutItem(extra)
         if punto_ref is not None and punto_ref not in est.layers():
             est.setLayers([punto_ref] + list(est.layers()))
-        for m, x in ((nac, X), (est, X + W / 2)):
+        # Margen para que los mapitas (fondo blanco) no tapen el marco del panel
+        mg = 1.5
+        for m, x in ((nac, X + mg), (est, X + W / 2 + mg / 2)):
             ext = m.extent()
-            _mover(m, x, T, W / 2, alto_loc)
+            _mover(m, x, T + mg, W / 2 - 1.5 * mg, alto_loc - mg)
             m.setFrameEnabled(False)
             m.zoomToExtent(ext)
             m.setZValue(5)
