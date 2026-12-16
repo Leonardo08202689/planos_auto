@@ -258,7 +258,8 @@ def actualizar_leyenda(layout_comp, ids: dict, *capas, log=None, centrar_horizon
         nodo = contenedor.addLayer(capa)
         nombre_custom = capa.customProperty("nombre_leyenda")
         if nombre_custom:
-            nodo.setName(nombre_custom)
+            # setName() renombraría la capa misma (p. ej. poligono_trabajo)
+            nodo.setCustomProperty("legend/title-label", nombre_custom)
     _ajustar_fuente_a_tamano_reservado(leyenda, tam_reservado, log)
     if centrar_horizontal and leyenda.columnCount() > 1:
         leyenda.setEqualColumnWidth(True)
@@ -355,11 +356,11 @@ def configurar_grid_mapa(map_item, log) -> None:
     grid = grids.grid(0) if grids.size() > 0 else QgsLayoutItemMapGrid("Grid", map_item)
     if grids.size() == 0:
         grids.addGrid(grid)
-    crs = grid.crs()
-    if not crs.isValid() or crs.mapUnits() != QgsUnitTypes.DistanceMeters:
-        crs = map_item.crs()
+    # No se usa el CRS del grid guardado en la plantilla: viene fijo en
+    # UTM 12N (Sonora) y daría coordenadas falsas en otras zonas.
+    crs = map_item.crs()
     if crs.mapUnits() != QgsUnitTypes.DistanceMeters:
-        # Sin CRS métrico en la plantilla, usar la zona UTM del encuadre.
+        # Mapa en geográficas: usar la zona UTM del encuadre.
         centro = QgsCoordinateTransform(
             map_item.crs(), QgsCoordinateReferenceSystem("EPSG:4326"),
             map_item.layout().project(),

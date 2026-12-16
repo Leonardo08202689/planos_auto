@@ -196,6 +196,12 @@ def generar_composiciones(cfg: dict) -> None:
     root_tree = project.layerTreeRoot()
     grupo_mia = root_tree.findGroup("Planos Generados")
     if grupo_mia:
+        # Si el polígono de trabajo quedó dentro del grupo (QGIS agrega capas
+        # al grupo seleccionado en el panel), se saca a la raíz antes de limpiar.
+        nodo_poly = grupo_mia.findLayer(poly_layer.id())
+        if nodo_poly:
+            root_tree.insertLayer(0, poly_layer)
+            grupo_mia.removeChildNode(nodo_poly)
         for nodo_capa in grupo_mia.findLayers():
             project.removeMapLayer(nodo_capa.layerId())
         grupo_mia.removeAllChildren()

@@ -58,7 +58,20 @@ def cargar_capa_postgis(cfg_capa: dict, pg: dict, bbox_wkt: str, log):
     por intersección con el bbox del proyecto.
 
     Retorna QgsVectorLayer o None si falla.
+
+    Si la entrada trae 'ruta' (resuelta desde "capa_local", ver
+    configuracion._resolver_capas_locales) se lee ese archivo OGR en vez de
+    PostGIS; el recorte al encuadre lo hace después recortar_y_reproyectar.
     """
+    if cfg_capa.get("ruta"):
+        capa = QgsVectorLayer(cfg_capa["ruta"], cfg_capa["nombre_capa"] + "_raw", "ogr")
+        if not capa.isValid():
+            log.error(f" ✗ Capa local inválida: {cfg_capa['ruta']}")
+            return None
+        if cfg_capa.get("filtro_extra"):
+            capa.setSubsetString(cfg_capa["filtro_extra"])
+        return capa
+
     key = cfg_capa.get("key", "gid")
     valida_id(cfg_capa["geom_col"],      "geom_col")
     valida_id(cfg_capa["tabla_postgis"], "tabla_postgis")
@@ -131,6 +144,7 @@ def cargar_capa_extra(spec: dict, extra_cfg: dict, pg: dict, crs_destino,
             "nombre_capa":     spec.get("nombre", tabla),
             "sin_bbox_filter": spec.get("sin_bbox_filter", False),
             "filtro_extra":    spec.get("filtro_extra"),
+            "ruta":            spec.get("ruta"),
         }
         pg_extra = dict(pg, schema=spec.get("schema", "cartografia_base"))
         capa_pg = cargar_capa_postgis(cfg_tabla, pg_extra, bbox_wkt, log)
@@ -167,6 +181,7 @@ def obtener_extent_mascara(cfg_mask: dict, pg: dict, crs_destino, log):
         "nombre_capa":     f"mascara_{cfg_mask['tabla_postgis']}",
         "sin_bbox_filter": True,
         "filtro_extra":    cfg_mask.get("filtro_extra"),
+        "ruta":            cfg_mask.get("ruta"),
     }
     pg_mask = dict(pg, schema=cfg_mask.get("schema", "cartografia_base"))
     mascara = cargar_capa_postgis(cfg_tabla, pg_mask, "", log)
@@ -201,6 +216,7 @@ def recortar_a_mascara(capa, cfg_mask: dict, pg: dict, log):
         "nombre_capa":     f"mascara_{cfg_mask['tabla_postgis']}",
         "sin_bbox_filter": True,
         "filtro_extra":    cfg_mask.get("filtro_extra"),
+        "ruta":            cfg_mask.get("ruta"),
     }
     pg_mask = dict(pg, schema=cfg_mask.get("schema", "cartografia_base"))
     mascara = cargar_capa_postgis(cfg_tabla, pg_mask, "", log)

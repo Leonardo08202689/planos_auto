@@ -117,7 +117,8 @@ def renderer_desde_spec(spec: dict):
                     QgsSymbolLayerUtils.decodeColor(borde), ancho + 0.4))
             return linea
         return construir_simbolo_patron(
-            color, borde, s.get("patron", "solid"), s.get("estilo_borde", "solid"))
+            color, borde, s.get("patron", "solid"), s.get("estilo_borde", "solid"),
+            s.get("ancho_borde", "0.4"))
 
     cats = spec.get("categorias")
     if not cats:

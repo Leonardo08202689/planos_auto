@@ -46,6 +46,26 @@ def _resolver_refs(cfg_proyecto: dict, capas_base: dict, proyecto: str) -> None:
             specs[i] = {**capas_base[ref], **{k: v for k, v in spec.items() if k != "_ref"}}
 
 
+def _resolver_capas_locales(nodo, gpkg: str, proyecto: str) -> None:
+    """Toda entrada con "capa_local": "<capa>" (planos, capas_extra,
+    capas_postgis, centrar_en…) pasa a leerse de la capa homónima del
+    GeoPackage 'datos_locales' del proyecto, en vez de PostGIS."""
+    if isinstance(nodo, list):
+        for x in nodo:
+            _resolver_capas_locales(x, gpkg, proyecto)
+    elif isinstance(nodo, dict):
+        if "capa_local" in nodo:
+            if not gpkg:
+                raise ValueError(
+                    f"[{proyecto}] Hay entradas con 'capa_local' pero el proyecto "
+                    f"no define 'datos_locales' (ruta del GeoPackage)."
+                )
+            nodo["ruta"] = f"{gpkg}|layername={nodo['capa_local']}"
+            nodo.setdefault("tabla_postgis", nodo["capa_local"])
+        for v in nodo.values():
+            _resolver_capas_locales(v, gpkg, proyecto)
+
+
 def _validar_capas(cfg_proyecto: dict, proyecto: str) -> None:
     """
     Valida lo mínimo indispensable de cada plano; lanza ValueError con
@@ -124,6 +144,8 @@ def cargar_config(base: str, proyecto: str,
     cfg_proyecto = leer_proyecto(base, proyecto)
     _resolver_refs(cfg_proyecto, {**cfg_global.get("capas_base", {}),
                                   **cfg_proyecto.get("capas_base", {})}, proyecto)
+    _resolver_capas_locales(cfg_proyecto.get("capas", []),
+                            cfg_proyecto.get("datos_locales", ""), proyecto)
     _validar_capas(cfg_proyecto, proyecto)
 
     return {

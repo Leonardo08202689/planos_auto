@@ -808,7 +808,7 @@ def _estilo_leyenda(leyenda, opts, capas, titulo=None, tam=8.0, grande=False, co
         cat = c.renderer() is not None and c.renderer().type() == "categorizedSymbol"
         sub = cat or bool(c.customProperty("estilo/subgrupo"))
         if c.customProperty("estilo/titulo_leyenda"):
-            nodo.setName(c.customProperty("estilo/titulo_leyenda"))
+            nodo.setCustomProperty("legend/title-label", c.customProperty("estilo/titulo_leyenda"))
         QgsLegendRenderer.setNodeLegendStyle(
             nodo, QgsLegendStyle.Subgroup if sub else QgsLegendStyle.Hidden)
     leyenda.setTitle(titulo or "")
