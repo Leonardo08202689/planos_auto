@@ -122,7 +122,7 @@ def detectar_ubicacion(centroid_geom, crs_proyecto, pg: dict,
         filtro = (
             f"ST_Contains({p['geom_col']}, "
             f"ST_Transform(ST_GeomFromText('{wkt}', 4326), "
-            f"ST_SRID({p['geom_col']})))"
+            f"Find_SRID('{p['schema']}', '{tabla}', '{p['geom_col']}')))"
         )
         c = _capa_pg(f"_dt_{tabla}", tabla, p["schema"], pg, filtro, log,
                      geom_col=p["geom_col"], key=p["key"])
