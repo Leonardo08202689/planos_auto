@@ -106,7 +106,9 @@ def cargar_capa_postgis(cfg_capa: dict, pg: dict, bbox_wkt: str, log):
             f"SIN filtro bbox (cobertura amplia)."
         )
     else:
-        # Buffer de 5.5 km sobre geography: metros reales en cualquier zona UTM
+        # Buffer de 5.5 km sobre geography: metros reales en cualquier zona UTM.
+        # El SRID va con Find_SRID (constante): con ST_SRID(geom), que cambia
+        # por fila, PostGIS no usa el índice espacial y recorre toda la tabla.
         filtro_sql = (
             f"ST_Intersects({cfg_capa['geom_col']}, "
             f"ST_Transform("
@@ -114,7 +116,8 @@ def cargar_capa_postgis(cfg_capa: dict, pg: dict, bbox_wkt: str, log):
             f"ST_GeomFromText('{bbox_wkt}', 4326)::geography, "
             f"5500"
             f")::geometry, "
-            f"ST_SRID({cfg_capa['geom_col']})))"
+            f"Find_SRID('{pg['schema']}', '{cfg_capa['tabla_postgis']}', "
+            f"'{cfg_capa['geom_col']}')))"
         )
 
     # Filtro adicional de la config (p. ej. recortar una tabla nacional a un
