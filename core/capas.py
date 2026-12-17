@@ -20,6 +20,7 @@ from qgis.core import (
 )
 from qgis.PyQt.QtCore import QVariant
 
+from .configuracion import PREFIJO_QGIS
 from .utils import valida_id
 
 
@@ -59,14 +60,28 @@ def cargar_capa_postgis(cfg_capa: dict, pg: dict, bbox_wkt: str, log):
 
     Retorna QgsVectorLayer o None si falla.
 
-    Si la entrada trae 'ruta' (resuelta desde "capa_local", ver
-    configuracion._resolver_capas_locales) se lee ese archivo OGR en vez de
-    PostGIS; el recorte al encuadre lo hace después recortar_y_reproyectar.
+    Si la entrada trae 'ruta' (resuelta desde "capa_local"/"capa_qgis", ver
+    configuracion._resolver_capas_locales) se lee ese archivo OGR, o la capa
+    de QGIS con ese nombre, en vez de PostGIS; el recorte al encuadre lo hace
+    después recortar_y_reproyectar.
     """
-    if cfg_capa.get("ruta"):
-        capa = QgsVectorLayer(cfg_capa["ruta"], cfg_capa["nombre_capa"] + "_raw", "ogr")
+    ruta = cfg_capa.get("ruta")
+    if ruta and ruta.startswith(PREFIJO_QGIS):
+        nombre = ruta[len(PREFIJO_QGIS):]
+        origen = QgsProject.instance().mapLayersByName(nombre)
+        if not origen:
+            log.error(f" ✗ Falta cargar en QGIS la capa '{nombre}'.")
+            return None
+        # Copia en memoria: el plano la renombra/estiliza sin tocar la del usuario
+        capa = origen[0].materialize(QgsFeatureRequest())
+        capa.setName(cfg_capa["nombre_capa"] + "_raw")
+        if cfg_capa.get("filtro_extra"):
+            capa.setSubsetString(cfg_capa["filtro_extra"])
+        return capa
+    if ruta:
+        capa = QgsVectorLayer(ruta, cfg_capa["nombre_capa"] + "_raw", "ogr")
         if not capa.isValid():
-            log.error(f" ✗ Capa local inválida: {cfg_capa['ruta']}")
+            log.error(f" ✗ Capa local inválida: {ruta}")
             return None
         if cfg_capa.get("filtro_extra"):
             capa.setSubsetString(cfg_capa["filtro_extra"])

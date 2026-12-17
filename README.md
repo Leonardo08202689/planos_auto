@@ -168,7 +168,7 @@ overrides de ids/layout…) se editan directamente en el JSON — ver
 | `Plantilla_LAI.json` | Subconjunto curado para Licencia Ambiental Integral (18 planos) |
 | `Plantilla_LAI_Municipal.json` | Subconjunto reducido para trámites municipales (9 planos) |
 | `Plantilla_PPA.json` | Programa de Prevención de Accidentes (5 planos): escenarios de riesgo, geología, colindancias, vialidades y localización con escenarios de vulnerabilidad. El de escenarios de riesgo sale sin radios: cada quien agrega los suyos (ver `radios`) |
-| `Plantilla_MIA.json` | Manifestación de Impacto Ambiental (19 planos y figuras): SAR, área de influencia, edafología, topoformas, vegetación, hidrología, geología, clima, ANP, radio, vértices, pueblos indígenas, provincias fisiográficas, acuíferos, estación climatológica, UAB y localización. Lo propio del proyecto (polígono, SAR) va en un GeoPackage local (`datos_locales` + `capa_local`) |
+| `Plantilla_MIA.json` | Manifestación de Impacto Ambiental (19 planos y figuras): SAR, área de influencia, edafología, topoformas, vegetación, hidrología, geología, clima, ANP, radio, vértices, pueblos indígenas, provincias fisiográficas, acuíferos, estación climatológica, UAB y localización. Se cargan en QGIS dos shapes: `poligono_trabajo` (seleccionado) y `region_ecologica`; la línea a la estación va en el GeoPackage `datos_locales` |
 
 > [!IMPORTANT]
 > **Los proyectos reales son personales de cada computadora** y no se comparten
@@ -329,6 +329,7 @@ se especifique se hereda de `"defaults_capa"`.
 | `recortar_a` | `{schema, tabla_postgis, filtro_extra}` | Recorta la capa a esa máscara (p. ej. limitar una capa nacional al estado) |
 | `origen` | `"proyecto"` | Toma la capa ya cargada en el proyecto de QGIS (por `nombre_capa`) en lugar de PostGIS |
 | `capa_local` | nombre de capa | Lee esa capa del GeoPackage `datos_locales` del proyecto en vez de PostGIS. Vale en planos, `capas_extra`, `capas_postgis`, `centrar_en` y `recortar_a`. Para capas propias del proyecto (polígono, SAR) que no deben subirse al servidor |
+| `capa_qgis` | nombre de capa | Toma la capa con ese nombre cargada en el proyecto de QGIS (copia en memoria; la original no se toca). Vale en los mismos lugares que `capa_local`. El plugin avisa antes de generar si falta. La MIA la usa para `region_ecologica` |
 | `sin_basemap` | `true` | Oculta el fondo satelital (figuras de contexto en blanco) |
 | `layout_nombre` | nombre de QPT en `plantillas/` | Usa una plantilla alternativa |
 | `ids_override` | `{clave: id}` | Sustituye IDs de ítems del layout para esa composición |

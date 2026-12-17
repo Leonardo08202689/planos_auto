@@ -46,15 +46,23 @@ def _resolver_refs(cfg_proyecto: dict, capas_base: dict, proyecto: str) -> None:
             specs[i] = {**capas_base[ref], **{k: v for k, v in spec.items() if k != "_ref"}}
 
 
+# Prefijo de 'ruta' para capas que se toman del proyecto de QGIS abierto
+PREFIJO_QGIS = "qgis:"
+
+
 def _resolver_capas_locales(nodo, gpkg: str, proyecto: str) -> None:
     """Toda entrada con "capa_local": "<capa>" (planos, capas_extra,
     capas_postgis, centrar_en…) pasa a leerse de la capa homónima del
-    GeoPackage 'datos_locales' del proyecto, en vez de PostGIS."""
+    GeoPackage 'datos_locales' del proyecto, en vez de PostGIS; con
+    "capa_qgis": "<capa>" se toma de la capa con ese nombre cargada en QGIS."""
     if isinstance(nodo, list):
         for x in nodo:
             _resolver_capas_locales(x, gpkg, proyecto)
     elif isinstance(nodo, dict):
-        if "capa_local" in nodo:
+        if "capa_qgis" in nodo:
+            nodo["ruta"] = PREFIJO_QGIS + nodo["capa_qgis"]
+            nodo.setdefault("tabla_postgis", nodo["capa_qgis"])
+        elif "capa_local" in nodo:
             if not gpkg:
                 raise ValueError(
                     f"[{proyecto}] Hay entradas con 'capa_local' pero el proyecto "
@@ -64,6 +72,29 @@ def _resolver_capas_locales(nodo, gpkg: str, proyecto: str) -> None:
             nodo.setdefault("tabla_postgis", nodo["capa_local"])
         for v in nodo.values():
             _resolver_capas_locales(v, gpkg, proyecto)
+
+
+def capas_qgis_requeridas(cfg: dict) -> set:
+    """Nombres de las capas 'capa_qgis' que usan los planos que se van a
+    generar (respeta 'solo_capas'), para verificarlas antes de empezar."""
+    nombres = set()
+
+    def buscar(nodo):
+        if isinstance(nodo, dict):
+            ruta = nodo.get("ruta")
+            if isinstance(ruta, str) and ruta.startswith(PREFIJO_QGIS):
+                nombres.add(ruta[len(PREFIJO_QGIS):])
+            for v in nodo.values():
+                buscar(v)
+        elif isinstance(nodo, list):
+            for v in nodo:
+                buscar(v)
+
+    solo = cfg.get("solo_capas") or []
+    for capa in cfg.get("capas", []):
+        if capa.get("nombre_plano") and (not solo or capa.get("nombre_capa") in solo):
+            buscar(capa)
+    return nombres
 
 
 def _validar_capas(cfg_proyecto: dict, proyecto: str) -> None:

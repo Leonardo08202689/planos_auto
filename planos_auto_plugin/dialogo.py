@@ -769,6 +769,17 @@ class DialogoPlanos(QDialog):
                 f"'{cfg['capa_poligono']}' antes de generar."
             )
             return
+        # Capas propias que el proyecto toma de QGIS (p. ej. region_ecologica en la MIA)
+        from core.configuracion import capas_qgis_requeridas
+        faltan = sorted(n for n in capas_qgis_requeridas(cfg)
+                        if not QgsProject.instance().mapLayersByName(n))
+        if faltan:
+            QMessageBox.warning(
+                self, "Planos Auto",
+                "Carga en QGIS " + ("la capa " if len(faltan) == 1 else "las capas ")
+                + ", ".join(f"'{n}'" for n in faltan) + " antes de generar."
+            )
+            return
 
         handler = _HandlerLogQt(self.panel_log)
         utils.EXTRA_HANDLERS.append(handler)
