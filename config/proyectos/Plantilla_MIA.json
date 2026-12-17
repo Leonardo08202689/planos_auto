@@ -1,5 +1,5 @@
 {
-  "_comentario": "Plantilla MIA. Para un proyecto nuevo: 1) arma un GeoPackage local con las capas propias del proyecto (area_proyecto, sistema_ambiental, y las que no estén en el servidor: topoformas, provincias/subprovincias, acuíferos, estaciones, corrientes/cuerpos de agua, curvas, vías, localidades, comunidades indígenas) y pon su ruta en 'datos_locales'; NO subas capas de proyecto al servidor. 2) Ajusta 'coordenadas' y 'estilo_moderno.crs_mapa' a la zona UTM (12N=EPSG:32612, 14N=EPSG:32614). 3) Revisa fuentes y escalas.",
+  "_comentario": "Plantilla MIA. Para un proyecto nuevo: 1) Carga en QGIS los dos shapes del proyecto: 'poligono_trabajo' (selecciona el polígono) y 'region_ecologica' (sistema ambiental / región ecológica). La línea a la estación más cercana ('distancia_estacion') va en el GeoPackage de 'datos_locales'; NO subas capas de proyecto al servidor. 2) Ajusta 'coordenadas' y 'estilo_moderno.crs_mapa' a la zona UTM (12N=EPSG:32612, 14N=EPSG:32614). 3) Revisa fuentes y escalas.",
   "nombre_proyecto": "NOMBRE DEL PROYECTO",
   "tipo_tramite": "MANIFESTACIÓN DE IMPACTO AMBIENTAL MODALIDAD PARTICULAR",
   "capa_poligono": "poligono_trabajo",
@@ -113,7 +113,7 @@
       "nombre_plano": "PLANO. SISTEMA AMBIENTAL",
       "nombre_capa": "Sistema_Ambiental",
       "centrar_en": {
-        "capa_local": "sistema_ambiental"
+        "capa_qgis": "region_ecologica"
       },
       "capas_postgis": [
         {
@@ -173,7 +173,7 @@
           "tabla_postgis": "cnit50k_2025_corriente_ag_l"
         },
         {
-          "capa_local": "sistema_ambiental",
+          "capa_qgis": "region_ecologica",
           "nombre": "Sistema Ambiental Regional",
           "color": "0,0,0,0",
           "color_borde": "10,70,230,255",
@@ -187,7 +187,7 @@
       "nombre_plano": "PLANO. ÁREA DE INFLUENCIA Y REGIÓN ECOLÓGICA",
       "nombre_capa": "Area_Influencia",
       "centrar_en": {
-        "capa_local": "sistema_ambiental"
+        "capa_qgis": "region_ecologica"
       },
       "radios": [
         {
@@ -202,7 +202,7 @@
       ],
       "capas_postgis": [
         {
-          "capa_local": "sistema_ambiental",
+          "capa_qgis": "region_ecologica",
           "nombre": "Región Ecológica Regional",
           "color": "0,0,0,0",
           "color_borde": "10,70,230,255",
@@ -213,12 +213,12 @@
     },
     {
       "centrar_en": {
-        "capa_local": "sistema_ambiental"
+        "capa_qgis": "region_ecologica"
       },
       "capas_extra": {
         "capas": [
           {
-            "capa_local": "sistema_ambiental",
+            "capa_qgis": "region_ecologica",
             "nombre": "Sistema Ambiental Regional",
             "color": "0,0,0,0",
             "color_borde": "10,70,230,255",
@@ -239,12 +239,12 @@
     },
     {
       "centrar_en": {
-        "capa_local": "sistema_ambiental"
+        "capa_qgis": "region_ecologica"
       },
       "capas_extra": {
         "capas": [
           {
-            "capa_local": "sistema_ambiental",
+            "capa_qgis": "region_ecologica",
             "nombre": "Sistema Ambiental Regional",
             "color": "0,0,0,0",
             "color_borde": "10,70,230,255",
@@ -264,12 +264,12 @@
     },
     {
       "centrar_en": {
-        "capa_local": "sistema_ambiental"
+        "capa_qgis": "region_ecologica"
       },
       "capas_extra": {
         "capas": [
           {
-            "capa_local": "sistema_ambiental",
+            "capa_qgis": "region_ecologica",
             "nombre": "Sistema Ambiental Regional",
             "color": "0,0,0,0",
             "color_borde": "10,70,230,255",
@@ -289,12 +289,12 @@
     },
     {
       "centrar_en": {
-        "capa_local": "sistema_ambiental"
+        "capa_qgis": "region_ecologica"
       },
       "capas_extra": {
         "capas": [
           {
-            "capa_local": "sistema_ambiental",
+            "capa_qgis": "region_ecologica",
             "nombre": "Sistema Ambiental Regional",
             "color": "0,0,0,0",
             "color_borde": "10,70,230,255",
@@ -331,12 +331,12 @@
     },
     {
       "centrar_en": {
-        "capa_local": "sistema_ambiental"
+        "capa_qgis": "region_ecologica"
       },
       "capas_extra": {
         "capas": [
           {
-            "capa_local": "sistema_ambiental",
+            "capa_qgis": "region_ecologica",
             "nombre": "Sistema Ambiental Regional",
             "color": "0,0,0,0",
             "color_borde": "10,70,230,255",
@@ -357,12 +357,12 @@
     },
     {
       "centrar_en": {
-        "capa_local": "sistema_ambiental"
+        "capa_qgis": "region_ecologica"
       },
       "capas_extra": {
         "capas": [
           {
-            "capa_local": "sistema_ambiental",
+            "capa_qgis": "region_ecologica",
             "nombre": "Sistema Ambiental Regional",
             "color": "0,0,0,0",
             "color_borde": "10,70,230,255",
@@ -432,7 +432,7 @@
           "campo_etiqueta": "nombre"
         },
         {
-          "capa_local": "sistema_ambiental",
+          "capa_qgis": "region_ecologica",
           "nombre": "Sistema Ambiental Regional",
           "color": "0,0,0,0",
           "color_borde": "10,70,230,255",
@@ -472,11 +472,11 @@
       "nombre_plano": "PLANO. PUEBLOS INDÍGENAS",
       "nombre_capa": "Pueblos_Indigenas",
       "centrar_en": {
-        "capa_local": "sistema_ambiental"
+        "capa_qgis": "region_ecologica"
       },
       "capas_postgis": [
         {
-          "capa_local": "sistema_ambiental",
+          "capa_qgis": "region_ecologica",
           "nombre": "Sistema Ambiental Regional",
           "color": "0,0,0,0",
           "color_borde": "10,70,230,255",
@@ -537,12 +537,12 @@
       "campo_etiqueta": "nombre",
       "paleta": "geologia",
       "centrar_en": {
-        "capa_local": "sistema_ambiental"
+        "capa_qgis": "region_ecologica"
       },
       "capas_extra": {
         "capas": [
           {
-            "capa_local": "sistema_ambiental",
+            "capa_qgis": "region_ecologica",
             "nombre": "Sistema Ambiental Regional",
             "color": "0,0,0,0",
             "color_borde": "10,70,230,255",
