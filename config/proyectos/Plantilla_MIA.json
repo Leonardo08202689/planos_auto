@@ -1,0 +1,724 @@
+{
+  "_comentario": "Plantilla MIA. Para un proyecto nuevo: 1) arma un GeoPackage local con las capas propias del proyecto (area_proyecto, sistema_ambiental, y las que no estén en el servidor: topoformas, provincias/subprovincias, acuíferos, estaciones, corrientes/cuerpos de agua, curvas, vías, localidades, comunidades indígenas) y pon su ruta en 'datos_locales'; NO subas capas de proyecto al servidor. 2) Ajusta 'coordenadas' y 'estilo_moderno.crs_mapa' a la zona UTM (12N=EPSG:32612, 14N=EPSG:32614). 3) Revisa fuentes y escalas.",
+  "nombre_proyecto": "NOMBRE DEL PROYECTO",
+  "tipo_tramite": "MANIFESTACIÓN DE IMPACTO AMBIENTAL MODALIDAD PARTICULAR",
+  "capa_poligono": "poligono_trabajo",
+  "datos_locales": "/ruta/al/datos_proyecto.gpkg",
+  "coordenadas": "COORDENADAS UTM WGS84, R14",
+  "estilo_moderno": {
+    "crs_mapa": "EPSG:32614"
+  },
+  "defaults_capa": {
+    "geom_col": "geom",
+    "tipo_geom": "MultiPolygon",
+    "key": "gid",
+    "opacidad": 0.6,
+    "escala": "auto",
+    "marcador": "punto"
+  },
+  "capas": [
+    {
+      "_grupo": "Planos (Plantilla_Corporativa)",
+      "tipo": "capas_combinadas",
+      "nombre_plano": "PLANO. LOCALIZACIÓN",
+      "nombre_capa": "Localizacion",
+      "escala": 15000,
+      "capas_postgis": [
+        {
+          "tipo_geom": "linea",
+          "nombre": "Curvas de nivel",
+          "color": "170,150,120,200",
+          "ancho_linea": "0.2",
+          "schema": "cartografia_base",
+          "tabla_postgis": "cnit50k_2025_curva_nivel_l"
+        },
+        {
+          "tipo_geom": "linea",
+          "nombre": "Corrientes de agua",
+          "grupo_leyenda": "CORRIENTES DE AGUA",
+          "categorias": {
+            "campo": "condicion",
+            "valores": [
+              {
+                "valor": "Perenne",
+                "etiqueta": "Perenne",
+                "color": "30,90,220,255",
+                "ancho_linea": "0.6"
+              },
+              {
+                "valor": "Intermitente",
+                "etiqueta": "Intermitente",
+                "color": "0,200,230,255",
+                "ancho_linea": "0.4"
+              }
+            ]
+          },
+          "schema": "cartografia_base",
+          "tabla_postgis": "cnit50k_2025_corriente_ag_l"
+        },
+        {
+          "nombre": "Localidades",
+          "color": "255,230,90,170",
+          "color_borde": "200,150,0,255",
+          "campo_etiqueta": "\"nom_geo\"",
+          "umbral_etiqueta": 0,
+          "schema": "cartografia_base",
+          "tabla_postgis": "cnit50k_2025_localidad_a"
+        },
+        {
+          "tipo_geom": "linea",
+          "nombre": "Caminos",
+          "grupo_leyenda": "VIALIDADES",
+          "categorias": {
+            "campo": "tipo",
+            "valores": [
+              {
+                "valor": "Terracería",
+                "etiqueta": "Terracería",
+                "color": "200,120,40,255",
+                "ancho_linea": "0.6"
+              },
+              {
+                "valor": "Brecha",
+                "etiqueta": "Brecha",
+                "color": "170,110,60,255",
+                "ancho_linea": "0.4"
+              },
+              {
+                "valor": "Vereda",
+                "etiqueta": "Vereda",
+                "color": "150,120,90,255",
+                "ancho_linea": "0.3"
+              }
+            ]
+          },
+          "schema": "cartografia_base",
+          "tabla_postgis": "cnit50k_2025_camino_l"
+        },
+        {
+          "tipo_geom": "linea",
+          "nombre": "Carreteras",
+          "grupo_leyenda": "VIALIDADES",
+          "color": "232,35,27,255",
+          "color_borde": "90,0,0,255",
+          "ancho_linea": "1.2",
+          "schema": "cartografia_base",
+          "tabla_postgis": "cnit50k_2025_carretera_l"
+        }
+      ],
+      "fuente": "Conjunto nacional de información topográfica escala 1:50 000, 2025. INEGI."
+    },
+    {
+      "tipo": "capas_combinadas",
+      "nombre_plano": "PLANO. SISTEMA AMBIENTAL",
+      "nombre_capa": "Sistema_Ambiental",
+      "centrar_en": {
+        "capa_local": "sistema_ambiental"
+      },
+      "capas_postgis": [
+        {
+          "tipo_geom": "linea",
+          "nombre": "Curvas de nivel",
+          "color": "190,170,90,180",
+          "ancho_linea": "0.2",
+          "schema": "cartografia_base",
+          "tabla_postgis": "cnit50k_2025_curva_nivel_l"
+        },
+        {
+          "nombre": "Cuerpos de agua",
+          "grupo_leyenda": "CUERPOS DE AGUA",
+          "categorias": {
+            "campo": "condicion",
+            "valores": [
+              {
+                "valor": "Perenne",
+                "etiqueta": "Perenne",
+                "color": "120,190,235,200",
+                "color_borde": "40,110,200,255"
+              },
+              {
+                "valor": "Intermitente",
+                "etiqueta": "Intermitente",
+                "color": "120,190,235,60",
+                "color_borde": "40,110,200,255",
+                "patron": "f_diagonal"
+              }
+            ]
+          },
+          "schema": "cartografia_base",
+          "tabla_postgis": "cnit50k_2025_cuerpo_agua_a"
+        },
+        {
+          "tipo_geom": "linea",
+          "nombre": "Corrientes de agua",
+          "grupo_leyenda": "CORRIENTES DE AGUA",
+          "categorias": {
+            "campo": "condicion",
+            "valores": [
+              {
+                "valor": "Perenne",
+                "etiqueta": "Perenne",
+                "color": "30,90,220,255",
+                "ancho_linea": "0.6"
+              },
+              {
+                "valor": "Intermitente",
+                "etiqueta": "Intermitente",
+                "color": "0,200,230,255",
+                "ancho_linea": "0.4"
+              }
+            ]
+          },
+          "schema": "cartografia_base",
+          "tabla_postgis": "cnit50k_2025_corriente_ag_l"
+        },
+        {
+          "capa_local": "sistema_ambiental",
+          "nombre": "Sistema Ambiental Regional",
+          "color": "0,0,0,0",
+          "color_borde": "10,70,230,255",
+          "ancho_borde": "1.4"
+        }
+      ],
+      "fuente": "Delimitación del SAR del proyecto. Hidrografía y curvas de nivel: Conjunto nacional de información topográfica 1:50 000, 2025. INEGI."
+    },
+    {
+      "tipo": "capas_combinadas",
+      "nombre_plano": "PLANO. ÁREA DE INFLUENCIA Y REGIÓN ECOLÓGICA",
+      "nombre_capa": "Area_Influencia",
+      "centrar_en": {
+        "capa_local": "sistema_ambiental"
+      },
+      "radios": [
+        {
+          "metros": 750,
+          "desde": "punto",
+          "nombre": "Área de influencia 750 m",
+          "color": "0,0,0,0",
+          "color_borde": "245,166,35,255",
+          "estilo_borde": "solid",
+          "ancho_borde": "0.8"
+        }
+      ],
+      "capas_postgis": [
+        {
+          "capa_local": "sistema_ambiental",
+          "nombre": "Región Ecológica Regional",
+          "color": "0,0,0,0",
+          "color_borde": "10,70,230,255",
+          "ancho_borde": "1.4"
+        }
+      ],
+      "fuente": "Área de influencia de 750 m y Región Ecológica del proyecto."
+    },
+    {
+      "centrar_en": {
+        "capa_local": "sistema_ambiental"
+      },
+      "capas_extra": {
+        "capas": [
+          {
+            "capa_local": "sistema_ambiental",
+            "nombre": "Sistema Ambiental Regional",
+            "color": "0,0,0,0",
+            "color_borde": "10,70,230,255",
+            "ancho_borde": "1.4",
+            "tipo_geom": "area"
+          }
+        ]
+      },
+      "tabla_postgis": "suelos_edafologia_serie3",
+      "nombre_plano": "PLANO. EDAFOLOGÍA",
+      "nombre_capa": "Tipo_de_Suelo",
+      "titulo_capa": "UNIDADES EDAFOLÓGICAS",
+      "key": "id",
+      "campo_categoria": "nombre_grupo1",
+      "campo_etiqueta": "nombre_grupo1",
+      "paleta": "suelos",
+      "fuente": "Conjunto nacional de información edafológica. Escala 1:250 000 Serie III. INEGI."
+    },
+    {
+      "centrar_en": {
+        "capa_local": "sistema_ambiental"
+      },
+      "capas_extra": {
+        "capas": [
+          {
+            "capa_local": "sistema_ambiental",
+            "nombre": "Sistema Ambiental Regional",
+            "color": "0,0,0,0",
+            "color_borde": "10,70,230,255",
+            "ancho_borde": "1.4",
+            "tipo_geom": "area"
+          }
+        ]
+      },
+      "nombre_plano": "PLANO. SISTEMA DE TOPOFORMAS",
+      "nombre_capa": "Topoformas",
+      "titulo_capa": "SISTEMA DE TOPOFORMAS",
+      "campo_categoria": "nombre",
+      "campo_etiqueta": "nombre",
+      "paleta": "geologia",
+      "fuente": "Conjunto de datos vectoriales Fisiográficos, Continuo Nacional, escala 1:1 000 000, Serie I. INEGI. Sistema de Topoformas.",
+      "tabla_postgis": "fisiografia_topoformas"
+    },
+    {
+      "centrar_en": {
+        "capa_local": "sistema_ambiental"
+      },
+      "capas_extra": {
+        "capas": [
+          {
+            "capa_local": "sistema_ambiental",
+            "nombre": "Sistema Ambiental Regional",
+            "color": "0,0,0,0",
+            "color_borde": "10,70,230,255",
+            "ancho_borde": "1.4",
+            "tipo_geom": "area"
+          }
+        ]
+      },
+      "tabla_postgis": "vegetacion_serie8",
+      "nombre_plano": "PLANO. TIPOS DE VEGETACIÓN",
+      "nombre_capa": "Vegetacion",
+      "titulo_capa": "USO DE SUELO Y VEGETACIÓN",
+      "campo_categoria": "descripcio",
+      "campo_etiqueta": "descripcio",
+      "paleta": "vegetacion",
+      "fuente": "Conjunto de datos vectoriales de Uso del Suelo y Vegetación. Escala 1:250 000. Serie VIII. INEGI."
+    },
+    {
+      "centrar_en": {
+        "capa_local": "sistema_ambiental"
+      },
+      "capas_extra": {
+        "capas": [
+          {
+            "capa_local": "sistema_ambiental",
+            "nombre": "Sistema Ambiental Regional",
+            "color": "0,0,0,0",
+            "color_borde": "10,70,230,255",
+            "ancho_borde": "1.4",
+            "tipo_geom": "area"
+          },
+          {
+            "tipo_geom": "area",
+            "nombre": "Cuerpos de agua",
+            "color": "120,190,235,200",
+            "color_borde": "40,110,200,255",
+            "schema": "cartografia_base",
+            "tabla_postgis": "cnit50k_2025_cuerpo_agua_a"
+          },
+          {
+            "tipo_geom": "linea",
+            "nombre": "Corrientes de agua",
+            "color": "0,200,230,255",
+            "ancho_linea": "0.4",
+            "schema": "cartografia_base",
+            "tabla_postgis": "cnit50k_2025_corriente_ag_l"
+          }
+        ]
+      },
+      "tabla_postgis": "hidrologia_superficial",
+      "nombre_plano": "PLANO. HIDROLOGÍA SUPERFICIAL",
+      "nombre_capa": "Hidrologia_Superficial",
+      "titulo_capa": "SUBCUENCA",
+      "campo_categoria": "subcuenca",
+      "campo_etiqueta": "subcuenca",
+      "paleta": "agua",
+      "opacidad": 0.55,
+      "fuente": "Subcuencas hidrográficas de México, 1:50 000. INEGI, 2010 (CONABIO). Corrientes y cuerpos de agua: topográfico 1:50 000, 2025. INEGI."
+    },
+    {
+      "centrar_en": {
+        "capa_local": "sistema_ambiental"
+      },
+      "capas_extra": {
+        "capas": [
+          {
+            "capa_local": "sistema_ambiental",
+            "nombre": "Sistema Ambiental Regional",
+            "color": "0,0,0,0",
+            "color_borde": "10,70,230,255",
+            "ancho_borde": "1.4",
+            "tipo_geom": "area"
+          }
+        ]
+      },
+      "tabla_postgis": "Geologia",
+      "nombre_plano": "PLANO. TIPOS DE GEOLOGÍA",
+      "nombre_capa": "Geologia",
+      "titulo_capa": "GEOLOGÍA",
+      "key": "id",
+      "campo_categoria": "tipo_roca",
+      "campo_etiqueta": "tipo_roca",
+      "paleta": "geologia",
+      "fuente": "Servicio Geológico Mexicano (SGM), Continuo Nacional de Geología, escala 1:250,000."
+    },
+    {
+      "centrar_en": {
+        "capa_local": "sistema_ambiental"
+      },
+      "capas_extra": {
+        "capas": [
+          {
+            "capa_local": "sistema_ambiental",
+            "nombre": "Sistema Ambiental Regional",
+            "color": "0,0,0,0",
+            "color_borde": "10,70,230,255",
+            "ancho_borde": "1.4",
+            "tipo_geom": "area"
+          }
+        ]
+      },
+      "tabla_postgis": "Clima_1902_2011",
+      "nombre_plano": "PLANO. DISTRIBUCIÓN DEL CLIMA",
+      "nombre_capa": "Clima",
+      "titulo_capa": "TIPO DE CLIMA",
+      "key": "id",
+      "campo_categoria": "etiqueta_clima",
+      "campo_etiqueta": "etiqueta_clima",
+      "paleta": "clima",
+      "fuente": "Climas 1902-2011, resolución 250 m. INEGI, 2020."
+    },
+    {
+      "tipo": "capas_combinadas",
+      "nombre_plano": "PLANO. ÁREAS NATURALES PROTEGIDAS",
+      "nombre_capa": "ANP",
+      "escala": 100000,
+      "capas_postgis": [
+        {
+          "tabla_postgis": "aica_nacional",
+          "nombre": "AICA",
+          "grupo_leyenda": "AICA",
+          "color": "255,250,190,150",
+          "color_borde": "200,190,90,255",
+          "campo_etiqueta": "nombre"
+        },
+        {
+          "tabla_postgis": "regiones_hidrologicas_prioritarias",
+          "nombre": "RHP",
+          "grupo_leyenda": "RHP",
+          "color": "40,170,140,90",
+          "color_borde": "20,120,100,255",
+          "patron": "f_diagonal",
+          "campo_etiqueta": "nombre"
+        },
+        {
+          "tabla_postgis": "regiones_terrestres_prioritarias",
+          "nombre": "RTP",
+          "grupo_leyenda": "RTP",
+          "color": "245,166,35,110",
+          "color_borde": "190,110,0,255",
+          "patron": "b_diagonal",
+          "campo_etiqueta": "nombre"
+        },
+        {
+          "tabla_postgis": "anp_estatales",
+          "nombre": "ANP Estatales",
+          "grupo_leyenda": "ANP ESTATAL",
+          "color": "240,220,0,130",
+          "color_borde": "60,60,0,255",
+          "patron": "f_diagonal",
+          "campo_etiqueta": "nombre"
+        },
+        {
+          "tabla_postgis": "anp_federales",
+          "nombre": "ANP Federales",
+          "grupo_leyenda": "ANP FEDERAL",
+          "color": "120,180,240,110",
+          "color_borde": "30,90,180,255",
+          "patron": "b_diagonal",
+          "campo_etiqueta": "nombre"
+        },
+        {
+          "capa_local": "sistema_ambiental",
+          "nombre": "Sistema Ambiental Regional",
+          "color": "0,0,0,0",
+          "color_borde": "10,70,230,255",
+          "ancho_borde": "1.4"
+        }
+      ],
+      "fuente": "CONANP (ANP federales), ANP estatales, CONABIO (RTP, RHP, AICA)."
+    },
+    {
+      "tipo": "capas_combinadas",
+      "nombre_plano": "PLANO. RADIO DE 500 METROS",
+      "nombre_capa": "Radio_500",
+      "escala": 5000,
+      "marcador": "poligono",
+      "radios": [
+        {
+          "metros": 500,
+          "desde": "punto",
+          "nombre": "Radio de 500 metros",
+          "color": "0,0,0,0",
+          "color_borde": "20,90,220,255",
+          "estilo_borde": "solid"
+        }
+      ],
+      "fuente": "Radio de 500 m a partir del centro del proyecto."
+    },
+    {
+      "tipo": "vertices",
+      "nombre_plano": "PLANO. VÉRTICES DEL PROYECTO",
+      "nombre_capa": "Vertices_Proyecto",
+      "marcador": "poligono",
+      "opacidad": 1.0,
+      "fuente": "Vértices del Área designada para Generadores y Tanques."
+    },
+    {
+      "tipo": "capas_combinadas",
+      "nombre_plano": "PLANO. PUEBLOS INDÍGENAS",
+      "nombre_capa": "Pueblos_Indigenas",
+      "centrar_en": {
+        "capa_local": "sistema_ambiental"
+      },
+      "capas_postgis": [
+        {
+          "capa_local": "sistema_ambiental",
+          "nombre": "Sistema Ambiental Regional",
+          "color": "0,0,0,0",
+          "color_borde": "10,70,230,255",
+          "ancho_borde": "1.4"
+        },
+        {
+          "tipo_geom": "punto",
+          "nombre": "Localidades (Censo 2020)",
+          "campo_etiqueta": "\"nom_loc\"",
+          "color_borde": "0,0,0,255",
+          "tamano": "2.6",
+          "categorias": {
+            "campo": "categoria",
+            "valores": [
+              {
+                "valor": "Predominantemente indigena",
+                "etiqueta": "Predominantemente indígena (≥ 40 %)",
+                "forma": "circle",
+                "color": "165,0,38,255"
+              },
+              {
+                "valor": "Presencia indigena significativa",
+                "etiqueta": "Presencia indígena significativa (10–40 %)",
+                "forma": "circle",
+                "color": "244,109,67,255"
+              },
+              {
+                "valor": "Presencia indigena dispersa",
+                "etiqueta": "Presencia indígena dispersa (< 10 %)",
+                "forma": "circle",
+                "color": "254,224,139,255"
+              },
+              {
+                "valor": "Sin poblacion indigena",
+                "etiqueta": "Sin población indígena",
+                "forma": "circle",
+                "color": "200,200,200,255"
+              },
+              {
+                "valor": "Sin dato",
+                "etiqueta": "Sin dato",
+                "forma": "circle",
+                "color": "255,255,255,255"
+              }
+            ]
+          },
+          "tabla_postgis": "localidades_indigenas_2020"
+        }
+      ],
+      "fuente": "INEGI, Censo de Población y Vivienda 2020, ITER. Clasificación por % de población de 3 años y más hablante de lengua indígena."
+    },
+    {
+      "nombre_plano": "PLANO. PROVINCIAS Y SUBPROVINCIAS FISIOGRÁFICAS",
+      "nombre_capa": "Provincias",
+      "titulo_capa": "SUBPROVINCIA FISIOGRÁFICA",
+      "escala": 150000,
+      "campo_categoria": "nombre",
+      "campo_etiqueta": "nombre",
+      "paleta": "geologia",
+      "centrar_en": {
+        "capa_local": "sistema_ambiental"
+      },
+      "capas_extra": {
+        "capas": [
+          {
+            "capa_local": "sistema_ambiental",
+            "nombre": "Sistema Ambiental Regional",
+            "color": "0,0,0,0",
+            "color_borde": "10,70,230,255",
+            "ancho_borde": "1.4",
+            "tipo_geom": "area"
+          },
+          {
+            "tipo_geom": "area",
+            "nombre": "Provincia fisiográfica",
+            "color": "0,0,0,0",
+            "color_borde": "120,60,160,255",
+            "ancho_borde": "1.2",
+            "schema": "proyectos",
+            "tabla_postgis": "fisiografia_provincias"
+          }
+        ]
+      },
+      "fuente": "Conjunto de datos vectoriales Fisiográficos, Continuo Nacional, escala 1:1 000 000, Serie I. INEGI. Provincias y Subprovincias fisiográficas.",
+      "tabla_postgis": "fisiografia_subprovincias"
+    },
+    {
+      "_grupo": "Figuras",
+      "nombre_plano": "FIGURA. HIDROLOGÍA SUBTERRÁNEA. ACUÍFEROS",
+      "nombre_capa": "Acuiferos",
+      "titulo_capa": "Acuífero",
+      "escala": 500000,
+      "campo_categoria": "nom_acui",
+      "campo_etiqueta": "nom_acui",
+      "paleta": "geologia",
+      "leyenda_solo_ubicacion": true,
+      "leyenda_centrada": true,
+      "layout_nombre": "Plantilla_Figurasv2",
+      "ids_override": {
+        "mapa": "Mapa 1"
+      },
+      "fuente": "CONAGUA, SIGA. Disponibilidad de agua en acuíferos, actualización 09/11/2023 (DOF).",
+      "tabla_postgis": "acuiferos_conagua_2023"
+    },
+    {
+      "tipo": "capas_combinadas",
+      "nombre_plano": "FIGURA. UBICACIÓN DE LA ESTACIÓN CLIMATOLÓGICA MÁS CERCANA",
+      "nombre_capa": "Estaciones",
+      "escala": 150000,
+      "layout_nombre": "Plantilla_figuras",
+      "ids_override": {
+        "mapa": "mapa_principal"
+      },
+      "capas_postgis": [
+        {
+          "capa_local": "distancia_estacion",
+          "tipo_geom": "linea",
+          "nombre": "Distancia a la estación operativa más cercana",
+          "color": "255,255,255,255",
+          "ancho_linea": "0.6",
+          "campo_etiqueta": "\"km\" || ' km'"
+        },
+        {
+          "tipo_geom": "punto",
+          "nombre": "Estaciones climatológicas",
+          "campo_etiqueta": "\"clave\"",
+          "color_borde": "0,0,0,255",
+          "tamano": "4.5",
+          "categorias": {
+            "campo": "situacion",
+            "valores": [
+              {
+                "valor": "OPERANDO",
+                "etiqueta": "Operando",
+                "forma": "circle",
+                "color": "46,204,64,255"
+              },
+              {
+                "valor": "SUSPENDIDA",
+                "etiqueta": "Suspendidas",
+                "forma": "circle",
+                "color": "232,35,27,255"
+              }
+            ]
+          },
+          "tabla_postgis": "estaciones_climatologicas_smn"
+        }
+      ],
+      "fuente": "Red Nacional de Estaciones Climatológicas Convencionales, CONAGUA-SMN (semana 50 de 2026)."
+    },
+    {
+      "tabla_postgis": "uab_nacional",
+      "nombre_plano": "FIGURA. UNIDADES AMBIENTALES BIOFÍSICAS",
+      "nombre_capa": "UAB",
+      "titulo_capa": "Unidad Ambiental Biofísica",
+      "escala": 1000000,
+      "campo_categoria": "nom",
+      "campo_etiqueta": "nom",
+      "paleta": "geologia",
+      "leyenda_solo_ubicacion": true,
+      "sin_bbox_filter": true,
+      "leyenda_centrada": true,
+      "layout_nombre": "Plantilla_Figurasv2",
+      "ids_override": {
+        "mapa": "Mapa 1"
+      },
+      "fuente": "Modelo de Ordenamiento Ecológico General del Territorio (MOEGT), SEMARNAT."
+    },
+    {
+      "tipo": "capas_combinadas",
+      "nombre_plano": "FIGURA. LOCALIZACIÓN DE LA SUPERFICIE DEL PROYECTO",
+      "nombre_capa": "Localizacion_Superficie",
+      "escala": 2500,
+      "marcador": "poligono",
+      "radios": [],
+      "layout_nombre": "Plantilla_figuras",
+      "ids_override": {
+        "mapa": "mapa_principal"
+      },
+      "fuente": "Área designada para Generadores y Tanques."
+    },
+    {
+      "tipo": "capas_combinadas",
+      "nombre_plano": "FIGURA. LOCALIZACIÓN Y VÍAS DE ACCESO",
+      "nombre_capa": "Localizacion_Vias",
+      "escala": 25000,
+      "layout_nombre": "Plantilla_figuras",
+      "ids_override": {
+        "mapa": "mapa_principal"
+      },
+      "capas_postgis": [
+        {
+          "nombre": "Localidades",
+          "color": "255,230,90,170",
+          "color_borde": "200,150,0,255",
+          "campo_etiqueta": "\"nom_geo\"",
+          "umbral_etiqueta": 0,
+          "schema": "cartografia_base",
+          "tabla_postgis": "cnit50k_2025_localidad_a"
+        },
+        {
+          "tipo_geom": "linea",
+          "nombre": "Caminos",
+          "grupo_leyenda": "VIALIDADES",
+          "categorias": {
+            "campo": "tipo",
+            "valores": [
+              {
+                "valor": "Terracería",
+                "etiqueta": "Terracería",
+                "color": "200,120,40,255",
+                "ancho_linea": "0.6"
+              },
+              {
+                "valor": "Brecha",
+                "etiqueta": "Brecha",
+                "color": "170,110,60,255",
+                "ancho_linea": "0.4"
+              },
+              {
+                "valor": "Vereda",
+                "etiqueta": "Vereda",
+                "color": "150,120,90,255",
+                "ancho_linea": "0.3"
+              }
+            ]
+          },
+          "schema": "cartografia_base",
+          "tabla_postgis": "cnit50k_2025_camino_l"
+        },
+        {
+          "tipo_geom": "linea",
+          "nombre": "Carreteras",
+          "grupo_leyenda": "VIALIDADES",
+          "color": "232,35,27,255",
+          "color_borde": "90,0,0,255",
+          "ancho_linea": "1.2",
+          "schema": "cartografia_base",
+          "tabla_postgis": "cnit50k_2025_carretera_l"
+        }
+      ],
+      "fuente": "Conjunto nacional de información topográfica escala 1:50 000, 2025. INEGI."
+    }
+  ]
+}

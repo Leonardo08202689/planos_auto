@@ -27,6 +27,26 @@ Cada capa vive en la base de datos PostGIS (esquema `proyectos` u otros) y se re
 | Regiones Hidrológicas Prioritarias | `regiones_hidrologicas_prioritarias` | Comisión Nacional para el Conocimiento y Uso de la Biodiversidad (CONABIO). |
 | Regiones Terrestres Prioritarias | `regiones_terrestres_prioritarias` | Comisión Nacional para el Conocimiento y Uso de la Biodiversidad (CONABIO). |
 | UAB Nacional | `uab_nacional` | Modelo de Ordenamiento Ecológico General del Territorio (MOEGT), SEMARNAT. |
+| Sistema de Topoformas | `fisiografia_topoformas` | [Conjunto de datos vectoriales Fisiográficos. Continuo Nacional, escala 1:1 000 000, Serie I. Sistema de Topoformas](https://www.inegi.org.mx/app/biblioteca/ficha.html?upc=702825267582). INEGI. Campo `nombre` (Llanura, Lomerío…) y `descripcio`. |
+| Provincias fisiográficas | `fisiografia_provincias` | [Conjunto de datos vectoriales Fisiográficos. Continuo Nacional, escala 1:1 000 000, Serie I. Provincias fisiográficas](https://www.inegi.org.mx/app/biblioteca/ficha.html?upc=702825267575). INEGI. |
+| Subprovincias fisiográficas | `fisiografia_subprovincias` | [Conjunto de datos vectoriales Fisiográficos. Continuo Nacional, escala 1:1 000 000, Serie I. Subprovincias fisiográficas](https://www.inegi.org.mx/app/biblioteca/ficha.html?upc=702825267599). INEGI. |
+| Acuíferos (disponibilidad) | `acuiferos_conagua_2023` | [CONAGUA, SIGA. Disponibilidad de agua en los acuíferos](https://sigagis.conagua.gob.mx/gas1/sections/Disponibilidad_Acuiferos.html), actualización 09/11/2023 (DOF), archivo `c_acuiferos_09112023`. Campos `clv_acui`, `nom_acui`, `dma_positi` / `dma_negati` (disponibilidad media anual, hm³). |
+| Estaciones climatológicas | `estaciones_climatologicas_smn` | [CONAGUA-SMN, Información estadística climatológica](https://smn.conagua.gob.mx/es/climatologia/informacion-climatologica/informacion-estadistica-climatologica): KMZ de la Red Nacional de Estaciones Climatológicas Convencionales, semana 50 de 2026 (operativas y suspendidas, campo `situacion`). Incluye las ligas a datos diarios, mensuales y normales de cada estación. |
+| Localidades indígenas | `localidades_indigenas_2020` | [INEGI, Censo de Población y Vivienda 2020, Principales resultados por localidad (ITER)](https://www.inegi.org.mx/programas/ccpv/2020/#datos_abiertos), nacional (`iter_00_cpv2020`). Puntos desde LONGITUD/LATITUD del ITER (sin totales ni localidades de 1-2 viviendas). `pct_hli` = P3YM_HLI / P_3YMAS × 100; `categoria`: ≥40 % predominantemente indígena, 10-40 % presencia significativa, <10 % dispersa, 0 sin población indígena, `Sin dato` si el INEGI lo suprimió (-1). |
+
+## Topográfico 1:50 000 2025 (esquema `cartografia_base`, nacional, EPSG:6365)
+
+[Conjunto nacional de información topográfica a escala 1:50 000, 2025](https://www.inegi.org.mx/app/biblioteca/ficha.html?upc=794551163047). INEGI (cobertura 2024-09 a 2025-08), archivo `continuo2025.gpkg`. Las tablas sin prefijo (`corriente_ag_l`, `carretera_l`…) son el CNIT50k anterior, solo Sonora.
+
+| Capa | Tabla en la BD |
+|------|-----------------|
+| Corrientes de agua | `cartografia_base.cnit50k_2025_corriente_ag_l` (campo `condicion`: Perenne / Intermitente) |
+| Corrientes de agua (área) | `cartografia_base.cnit50k_2025_corriente_ag_a` |
+| Cuerpos de agua | `cartografia_base.cnit50k_2025_cuerpo_agua_a` |
+| Curvas de nivel | `cartografia_base.cnit50k_2025_curva_nivel_l` (campo `elevacion`) |
+| Carreteras | `cartografia_base.cnit50k_2025_carretera_l` |
+| Caminos | `cartografia_base.cnit50k_2025_camino_l` (campo `tipo`: Terracería / Brecha / Vereda) |
+| Localidades (área) | `cartografia_base.cnit50k_2025_localidad_a` (campo `nom_geo`) |
 
 ## Capas base INEGI (esquema `inegi`, Sonora completo salvo colonias nacional, EPSG:6372)
 
