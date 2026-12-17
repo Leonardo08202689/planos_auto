@@ -110,7 +110,9 @@ class DialogoProyecto(QDialog):
         form.addRow("Columna llave (key):", self.edit_key)
 
         self.spin_escala = QSpinBox()
-        self.spin_escala.setRange(100, 5_000_000)
+        # 0 = "auto": el generador elige la escala que cabe en el encuadre
+        self.spin_escala.setRange(0, 5_000_000)
+        self.spin_escala.setSpecialValueText("Automática")
         self.spin_escala.setSingleStep(500)
         self.spin_escala.setValue(5000)
         form.addRow("Escala por defecto:", self.spin_escala)
@@ -153,7 +155,7 @@ class DialogoProyecto(QDialog):
             if tipo_geom in _TIPOS_GEOM:
                 self.combo_tipo_geom.setCurrentText(tipo_geom)
             self.edit_key.setText(defaults.get("key", "gid"))
-            self.spin_escala.setValue(defaults.get("escala", 5000))
+            self._poner_escala(defaults.get("escala", 5000))
             self.spin_opacidad.setValue(defaults.get("opacidad", 0.6))
             self.spin_grid.setValue(defaults.get("grid_intervalo", 300))
             n_planos = sum(1 for c in datos_plantilla.get("capas", []) if c.get("nombre_plano"))
@@ -189,9 +191,13 @@ class DialogoProyecto(QDialog):
         if tipo_geom in _TIPOS_GEOM:
             self.combo_tipo_geom.setCurrentText(tipo_geom)
         self.edit_key.setText(defaults.get("key", "gid"))
-        self.spin_escala.setValue(defaults.get("escala", 5000))
+        self._poner_escala(defaults.get("escala", 5000))
         self.spin_opacidad.setValue(defaults.get("opacidad", 0.6))
         self.spin_grid.setValue(defaults.get("grid_intervalo", 300))
+
+    def _poner_escala(self, escala):
+        """Acepta número o "auto" (se muestra como "Automática")."""
+        self.spin_escala.setValue(int(escala) if isinstance(escala, (int, float)) else 0)
 
     # ── Guardado ──────────────────────────────────────────────────────────────
 
@@ -261,7 +267,7 @@ class DialogoProyecto(QDialog):
             "geom_col":       geom_col,
             "tipo_geom":      self.combo_tipo_geom.currentText(),
             "key":            key,
-            "escala":         self.spin_escala.value(),
+            "escala":         self.spin_escala.value() or "auto",
             "opacidad":       self.spin_opacidad.value(),
             "grid_intervalo": self.spin_grid.value(),
         }
