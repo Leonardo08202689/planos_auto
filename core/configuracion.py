@@ -48,6 +48,8 @@ def _resolver_refs(cfg_proyecto: dict, capas_base: dict, proyecto: str) -> None:
 
 # Prefijo de 'ruta' para capas que se toman del proyecto de QGIS abierto
 PREFIJO_QGIS = "qgis:"
+# 'ruta' de una capa_local cuando el proyecto no tiene GeoPackage: se omite
+PREFIJO_SIN_GPKG = "sin_gpkg:"
 
 
 def _resolver_capas_locales(nodo, gpkg: str, proyecto: str) -> None:
@@ -63,12 +65,8 @@ def _resolver_capas_locales(nodo, gpkg: str, proyecto: str) -> None:
             nodo["ruta"] = PREFIJO_QGIS + nodo["capa_qgis"]
             nodo.setdefault("tabla_postgis", nodo["capa_qgis"])
         elif "capa_local" in nodo:
-            if not gpkg:
-                raise ValueError(
-                    f"[{proyecto}] Hay entradas con 'capa_local' pero el proyecto "
-                    f"no define 'datos_locales' (ruta del GeoPackage)."
-                )
-            nodo["ruta"] = f"{gpkg}|layername={nodo['capa_local']}"
+            nodo["ruta"] = (f"{gpkg}|layername={nodo['capa_local']}" if gpkg
+                            else PREFIJO_SIN_GPKG + nodo["capa_local"])
             nodo.setdefault("tabla_postgis", nodo["capa_local"])
         for v in nodo.values():
             _resolver_capas_locales(v, gpkg, proyecto)
