@@ -20,7 +20,7 @@ from qgis.core import (
 )
 from qgis.PyQt.QtCore import QVariant
 
-from .configuracion import PREFIJO_QGIS
+from .configuracion import PREFIJO_QGIS, PREFIJO_SIN_GPKG
 from .utils import valida_id
 
 
@@ -66,6 +66,12 @@ def cargar_capa_postgis(cfg_capa: dict, pg: dict, bbox_wkt: str, log):
     después recortar_y_reproyectar.
     """
     ruta = cfg_capa.get("ruta")
+    if ruta and ruta.startswith(PREFIJO_SIN_GPKG):
+        log.warning(
+            f" → Se omite la capa '{ruta[len(PREFIJO_SIN_GPKG):]}': el proyecto "
+            f"no tiene GeoPackage en 'datos_locales'."
+        )
+        return None
     if ruta and ruta.startswith(PREFIJO_QGIS):
         nombre = ruta[len(PREFIJO_QGIS):]
         origen = QgsProject.instance().mapLayersByName(nombre)
