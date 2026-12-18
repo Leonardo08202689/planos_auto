@@ -34,19 +34,19 @@ Cada capa vive en la base de datos PostGIS (esquema `proyectos` u otros) y se re
 | Estaciones climatológicas | `estaciones_climatologicas_smn` | [CONAGUA-SMN, Información estadística climatológica](https://smn.conagua.gob.mx/es/climatologia/informacion-climatologica/informacion-estadistica-climatologica): KMZ de la Red Nacional de Estaciones Climatológicas Convencionales, semana 50 de 2026 (operativas y suspendidas, campo `situacion`). Incluye las ligas a datos diarios, mensuales y normales de cada estación. |
 | Localidades indígenas | `localidades_indigenas_2020` | [INEGI, Censo de Población y Vivienda 2020, Principales resultados por localidad (ITER)](https://www.inegi.org.mx/programas/ccpv/2020/#datos_abiertos), nacional (`iter_00_cpv2020`). Puntos desde LONGITUD/LATITUD del ITER (sin totales ni localidades de 1-2 viviendas). `pct_hli` = P3YM_HLI / P_3YMAS × 100; `categoria`: ≥40 % predominantemente indígena, 10-40 % presencia significativa, <10 % dispersa, 0 sin población indígena, `Sin dato` si el INEGI lo suprimió (-1). |
 
-## Topográfico 1:50 000 2025 (esquema `cartografia_base`, nacional, EPSG:6365)
+## Topográfico 1:50 000 2026 (esquema `cartografia_base`, nacional, EPSG:6365)
 
-[Conjunto nacional de información topográfica a escala 1:50 000, 2025](https://www.inegi.org.mx/app/biblioteca/ficha.html?upc=794551163047). INEGI (cobertura 2024-09 a 2025-08), archivo `continuo2025.gpkg`. Las tablas sin prefijo (`corriente_ag_l`, `carretera_l`…) son el CNIT50k anterior, solo Sonora.
+[Conjunto nacional de información topográfica a escala 1:50 000, 2026](https://www.inegi.org.mx/app/biblioteca/ficha.html?upc=794551207550). INEGI (cobertura 2025-08 a 2026-09), archivo `continuo2026.gpkg`, cargado con `herramientas/inegi/cargar_topo50k.sh`. Las tablas `cnit50k_2025_*` (versión 2025, upc=794551163047) se conservan pero ya no se usan. Las tablas sin prefijo (`corriente_ag_l`, `carretera_l`…) son el CNIT50k anterior, solo Sonora.
 
 | Capa | Tabla en la BD |
 |------|-----------------|
-| Corrientes de agua | `cartografia_base.cnit50k_2025_corriente_ag_l` (campo `condicion`: Perenne / Intermitente) |
-| Corrientes de agua (área) | `cartografia_base.cnit50k_2025_corriente_ag_a` |
-| Cuerpos de agua | `cartografia_base.cnit50k_2025_cuerpo_agua_a` |
-| Curvas de nivel | `cartografia_base.cnit50k_2025_curva_nivel_l` (campo `elevacion`) |
-| Carreteras | `cartografia_base.cnit50k_2025_carretera_l` |
-| Caminos | `cartografia_base.cnit50k_2025_camino_l` (campo `tipo`: Terracería / Brecha / Vereda) |
-| Localidades (área) | `cartografia_base.cnit50k_2025_localidad_a` (campo `nom_geo`) |
+| Corrientes de agua | `cartografia_base.cnit50k_2026_corriente_ag_l` (campo `condicion`: Perenne / Intermitente) |
+| Corrientes de agua (área) | `cartografia_base.cnit50k_2026_corriente_ag_a` |
+| Cuerpos de agua | `cartografia_base.cnit50k_2026_cuerpo_agua_a` |
+| Curvas de nivel | `cartografia_base.cnit50k_2026_curva_nivel_l` (campo `elevacion`) |
+| Carreteras | `cartografia_base.cnit50k_2026_carretera_l` |
+| Caminos | `cartografia_base.cnit50k_2026_camino_l` (campo `tipo`: Terracería / Brecha / Vereda) |
+| Localidades (área) | `cartografia_base.cnit50k_2026_localidad_a` (campo `nom_geo`) |
 
 ## Capas base INEGI (esquema `inegi`, Sonora completo salvo colonias nacional, EPSG:6372)
 
@@ -56,9 +56,9 @@ Cargadas con `herramientas/inegi/cargar_inegi_sonora.sh`.
 |------|-----------------|--------|
 | Colonias y asentamientos humanos (nacional) | `inegi.colonias_nacional` | [Delimitación de colonias y otros asentamientos humanos 2025](https://www.inegi.org.mx/app/biblioteca/ficha.html?upc=794551163078), conjunto integrado nacional (`00_integrado.zip`, 32 entidades, 79 775 asentamientos). INEGI, 2025. Es la que usan los planos (`capas_base.colonias` en `config/global.json`). Viene en UTF-8: se carga sin `SHAPE_ENCODING`. |
 | Colonias y asentamientos humanos (Sonora) | `inegi.colonias` | [Delimitación de colonias y otros asentamientos humanos 2025](https://www.inegi.org.mx/app/biblioteca/ficha.html?upc=794551163078). INEGI, 2025 (elaborada con las autoridades municipales; Hermosillo: Dirección de Catastro, act. 11/2025). |
-| Servicios: escuelas, templos, salud, parques, cementerios… | `inegi.servicios_puntos`, `inegi.servicios_area`, `inegi.servicios_linea` | [Marco Geoestadístico 2025](https://www.inegi.org.mx/app/biblioteca/ficha.html?upc=794551163061). INEGI, 2025 (cobertura nov-2024 a jul-2025). Capas `sip`, `sia`, `sil`. |
-| Manzanas, AGEB, localidades, municipios, estado | `inegi.manzanas`, `inegi.frentes_manzana`, `inegi.ageb_urbanas`, `inegi.ageb_rurales`, `inegi.localidades`, `inegi.localidades_rurales_puntos`, `inegi.municipios`, `inegi.estado`, `inegi.caserio_disperso`, `inegi.poligono_externo_localidad`, `inegi.poligono_externo_manzana`, `inegi.territorio_insular` | [Marco Geoestadístico 2025](https://www.inegi.org.mx/app/biblioteca/ficha.html?upc=794551163061). INEGI, 2025. |
-| Vialidades | `inegi.vialidades` | [Marco Geoestadístico 2025](https://www.inegi.org.mx/app/biblioteca/ficha.html?upc=794551163061). INEGI, 2025 (ejes de vialidad). |
+| Servicios: escuelas, templos, salud, parques, cementerios… | `inegi.servicios_puntos`, `inegi.servicios_area`, `inegi.servicios_linea` | [Marco Geoestadístico 2026](https://www.inegi.org.mx/app/biblioteca/ficha.html?upc=794551207543). INEGI, 2026 (cobertura nov-2025 a may-2026). Capas `sip`, `sia`, `sil`. |
+| Manzanas, AGEB, localidades, municipios, estado | `inegi.manzanas`, `inegi.frentes_manzana`, `inegi.ageb_urbanas`, `inegi.ageb_rurales`, `inegi.localidades`, `inegi.localidades_rurales_puntos`, `inegi.municipios`, `inegi.estado`, `inegi.caserio_disperso`, `inegi.poligono_externo_localidad`, `inegi.poligono_externo_manzana`, `inegi.territorio_insular` | [Marco Geoestadístico 2026](https://www.inegi.org.mx/app/biblioteca/ficha.html?upc=794551207543). INEGI, 2026. |
+| Vialidades | `inegi.vialidades` | [Marco Geoestadístico 2026](https://www.inegi.org.mx/app/biblioteca/ficha.html?upc=794551207543). INEGI, 2026 (ejes de vialidad). |
 | Establecimientos (escuelas, hospitales, comercios…) | `inegi.denue` | [Directorio Estadístico Nacional de Unidades Económicas (DENUE)](https://www.inegi.org.mx/app/descarga/?ti=6), corte 05/2026. INEGI, 2026. |
 
 ## Notas

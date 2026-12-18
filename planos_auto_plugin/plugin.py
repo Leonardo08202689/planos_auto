@@ -24,7 +24,7 @@ class PlanosAutoPlugin:
         self.dialogo = None
 
     def initGui(self):
-        icono = QIcon(os.path.join(repo_base(), "assets", "logo_sinergia.jpg"))
+        icono = QIcon(os.path.join(os.path.dirname(__file__), "icon.png"))
         self.action = QAction(icono, "Generar planos…", self.iface.mainWindow())
         self.action.triggered.connect(self.abrir_dialogo)
         self.iface.addToolBarIcon(self.action)

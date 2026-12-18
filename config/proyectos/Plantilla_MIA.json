@@ -30,7 +30,7 @@
           "color": "170,150,120,200",
           "ancho_linea": "0.2",
           "schema": "cartografia_base",
-          "tabla_postgis": "cnit50k_2025_curva_nivel_l"
+          "tabla_postgis": "cnit50k_2026_curva_nivel_l"
         },
         {
           "tipo_geom": "linea",
@@ -54,7 +54,7 @@
             ]
           },
           "schema": "cartografia_base",
-          "tabla_postgis": "cnit50k_2025_corriente_ag_l"
+          "tabla_postgis": "cnit50k_2026_corriente_ag_l"
         },
         {
           "nombre": "Localidades",
@@ -63,7 +63,7 @@
           "campo_etiqueta": "\"nom_geo\"",
           "umbral_etiqueta": 0,
           "schema": "cartografia_base",
-          "tabla_postgis": "cnit50k_2025_localidad_a"
+          "tabla_postgis": "cnit50k_2026_localidad_a"
         },
         {
           "tipo_geom": "linea",
@@ -93,7 +93,7 @@
             ]
           },
           "schema": "cartografia_base",
-          "tabla_postgis": "cnit50k_2025_camino_l"
+          "tabla_postgis": "cnit50k_2026_camino_l"
         },
         {
           "tipo_geom": "linea",
@@ -103,10 +103,10 @@
           "color_borde": "90,0,0,255",
           "ancho_linea": "1.2",
           "schema": "cartografia_base",
-          "tabla_postgis": "cnit50k_2025_carretera_l"
+          "tabla_postgis": "cnit50k_2026_carretera_l"
         }
       ],
-      "fuente": "Conjunto nacional de información topográfica escala 1:50 000, 2025. INEGI."
+      "fuente": "Conjunto nacional de información topográfica escala 1:50 000, 2026. INEGI."
     },
     {
       "tipo": "capas_combinadas",
@@ -122,7 +122,7 @@
           "color": "190,170,90,180",
           "ancho_linea": "0.2",
           "schema": "cartografia_base",
-          "tabla_postgis": "cnit50k_2025_curva_nivel_l"
+          "tabla_postgis": "cnit50k_2026_curva_nivel_l"
         },
         {
           "nombre": "Cuerpos de agua",
@@ -146,7 +146,7 @@
             ]
           },
           "schema": "cartografia_base",
-          "tabla_postgis": "cnit50k_2025_cuerpo_agua_a"
+          "tabla_postgis": "cnit50k_2026_cuerpo_agua_a"
         },
         {
           "tipo_geom": "linea",
@@ -170,7 +170,7 @@
             ]
           },
           "schema": "cartografia_base",
-          "tabla_postgis": "cnit50k_2025_corriente_ag_l"
+          "tabla_postgis": "cnit50k_2026_corriente_ag_l"
         },
         {
           "capa_qgis": "region_ecologica",
@@ -180,7 +180,7 @@
           "ancho_borde": "1.4"
         }
       ],
-      "fuente": "Delimitación del SAR del proyecto. Hidrografía y curvas de nivel: Conjunto nacional de información topográfica 1:50 000, 2025. INEGI."
+      "fuente": "Delimitación del SAR del proyecto. Hidrografía y curvas de nivel: Conjunto nacional de información topográfica 1:50 000, 2026. INEGI."
     },
     {
       "tipo": "capas_combinadas",
@@ -307,7 +307,7 @@
             "color": "120,190,235,200",
             "color_borde": "40,110,200,255",
             "schema": "cartografia_base",
-            "tabla_postgis": "cnit50k_2025_cuerpo_agua_a"
+            "tabla_postgis": "cnit50k_2026_cuerpo_agua_a"
           },
           {
             "tipo_geom": "linea",
@@ -315,7 +315,7 @@
             "color": "0,200,230,255",
             "ancho_linea": "0.4",
             "schema": "cartografia_base",
-            "tabla_postgis": "cnit50k_2025_corriente_ag_l"
+            "tabla_postgis": "cnit50k_2026_corriente_ag_l"
           }
         ]
       },
@@ -327,7 +327,7 @@
       "campo_etiqueta": "subcuenca",
       "paleta": "agua",
       "opacidad": 0.55,
-      "fuente": "Subcuencas hidrográficas de México, 1:50 000. INEGI, 2010 (CONABIO). Corrientes y cuerpos de agua: topográfico 1:50 000, 2025. INEGI."
+      "fuente": "Subcuencas hidrográficas de México, 1:50 000. INEGI, 2010 (CONABIO). Corrientes y cuerpos de agua: topográfico 1:50 000, 2026. INEGI."
     },
     {
       "centrar_en": {
@@ -675,7 +675,7 @@
           "campo_etiqueta": "\"nom_geo\"",
           "umbral_etiqueta": 0,
           "schema": "cartografia_base",
-          "tabla_postgis": "cnit50k_2025_localidad_a"
+          "tabla_postgis": "cnit50k_2026_localidad_a"
         },
         {
           "tipo_geom": "linea",
@@ -705,7 +705,7 @@
             ]
           },
           "schema": "cartografia_base",
-          "tabla_postgis": "cnit50k_2025_camino_l"
+          "tabla_postgis": "cnit50k_2026_camino_l"
         },
         {
           "tipo_geom": "linea",
@@ -715,10 +715,10 @@
           "color_borde": "90,0,0,255",
           "ancho_linea": "1.2",
           "schema": "cartografia_base",
-          "tabla_postgis": "cnit50k_2025_carretera_l"
+          "tabla_postgis": "cnit50k_2026_carretera_l"
         }
       ],
-      "fuente": "Conjunto nacional de información topográfica escala 1:50 000, 2025. INEGI."
+      "fuente": "Conjunto nacional de información topográfica escala 1:50 000, 2026. INEGI."
     }
   ]
 }

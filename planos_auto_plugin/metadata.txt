@@ -11,3 +11,4 @@ tracker=
 homepage=
 category=Plugins
 experimental=True
+icon=icon.png
