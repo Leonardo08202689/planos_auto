@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Carga capas INEGI de Sonora completo a PostGIS (gis_empresa, esquema inegi)
-#   - Marco Geoestadístico 2025, corte jul-2025 (26_sonora.zip) -> inegi.manzanas, municipios, ...
+#   - Marco Geoestadístico 2026, corte may-2026 (26_sonora_mg2026.zip) -> inegi.manzanas, municipios, ...
 #   - Colonias / asentamientos DCAH nov-2025 (26_sonora (1).zip) -> inegi.colonias
 #   - DENUE may-2026 (denue_26_shp.zip)                    -> inegi.denue
 # Todo queda en EPSG:6372, geometrías reparadas, índice espacial e índice por cve_mun.
@@ -20,7 +20,7 @@ export PGUSER="${PGUSER:-leonardo}"
 SCHEMA="${SCHEMA:-inegi}"
 READER_ROLE="qgis_user"
 
-MG_ZIP="$SIG_DIR/26_sonora.zip"
+MG_ZIP="${MG_ZIP:-$SIG_DIR/26_sonora_mg2026.zip}"
 AS_ZIP="$SIG_DIR/26_sonora (1).zip"
 DENUE_ZIP="$SIG_DIR/denue_26_shp.zip"
 

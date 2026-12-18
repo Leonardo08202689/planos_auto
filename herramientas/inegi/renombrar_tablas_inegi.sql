@@ -55,22 +55,22 @@ BEGIN
   END LOOP;
 END $$;
 
-COMMENT ON TABLE inegi.estado                     IS 'INEGI Marco Geoestadístico 2025 (corte jul-2025): área geoestadística estatal';
-COMMENT ON TABLE inegi.municipios                 IS 'INEGI Marco Geoestadístico 2025: áreas geoestadísticas municipales';
-COMMENT ON TABLE inegi.localidades                IS 'INEGI Marco Geoestadístico 2025: polígonos de localidades urbanas y rurales amanzanadas';
-COMMENT ON TABLE inegi.localidades_rurales_puntos IS 'INEGI Marco Geoestadístico 2025: localidades rurales puntuales';
-COMMENT ON TABLE inegi.ageb_urbanas               IS 'INEGI Marco Geoestadístico 2025: AGEB urbanas';
-COMMENT ON TABLE inegi.ageb_rurales               IS 'INEGI Marco Geoestadístico 2025: AGEB rurales';
-COMMENT ON TABLE inegi.manzanas                   IS 'INEGI Marco Geoestadístico 2025: manzanas';
-COMMENT ON TABLE inegi.frentes_manzana            IS 'INEGI Marco Geoestadístico 2025: frentes de manzana';
-COMMENT ON TABLE inegi.vialidades                 IS 'INEGI Marco Geoestadístico 2025: ejes de vialidad';
-COMMENT ON TABLE inegi.caserio_disperso           IS 'INEGI Marco Geoestadístico 2025: caserío disperso';
-COMMENT ON TABLE inegi.poligono_externo_localidad IS 'INEGI Marco Geoestadístico 2025: polígono externo de localidad rural con caserío disperso';
-COMMENT ON TABLE inegi.poligono_externo_manzana   IS 'INEGI Marco Geoestadístico 2025: polígono externo de manzana (caserío disperso en periferia urbana)';
-COMMENT ON TABLE inegi.territorio_insular         IS 'INEGI Marco Geoestadístico 2025: territorio insular';
-COMMENT ON TABLE inegi.servicios_area             IS 'INEGI Marco Geoestadístico 2025: servicios de área (camellones, parques, deportivos)';
-COMMENT ON TABLE inegi.servicios_linea            IS 'INEGI Marco Geoestadístico 2025: servicios de línea (ríos, ferrocarril, corrientes)';
-COMMENT ON TABLE inegi.servicios_puntos           IS 'INEGI Marco Geoestadístico 2025: servicios puntuales (escuelas, templos, salud, etc.)';
+COMMENT ON TABLE inegi.estado                     IS 'INEGI Marco Geoestadístico 2026 (corte may-2026): área geoestadística estatal';
+COMMENT ON TABLE inegi.municipios                 IS 'INEGI Marco Geoestadístico 2026: áreas geoestadísticas municipales';
+COMMENT ON TABLE inegi.localidades                IS 'INEGI Marco Geoestadístico 2026: polígonos de localidades urbanas y rurales amanzanadas';
+COMMENT ON TABLE inegi.localidades_rurales_puntos IS 'INEGI Marco Geoestadístico 2026: localidades rurales puntuales';
+COMMENT ON TABLE inegi.ageb_urbanas               IS 'INEGI Marco Geoestadístico 2026: AGEB urbanas';
+COMMENT ON TABLE inegi.ageb_rurales               IS 'INEGI Marco Geoestadístico 2026: AGEB rurales';
+COMMENT ON TABLE inegi.manzanas                   IS 'INEGI Marco Geoestadístico 2026: manzanas';
+COMMENT ON TABLE inegi.frentes_manzana            IS 'INEGI Marco Geoestadístico 2026: frentes de manzana';
+COMMENT ON TABLE inegi.vialidades                 IS 'INEGI Marco Geoestadístico 2026: ejes de vialidad';
+COMMENT ON TABLE inegi.caserio_disperso           IS 'INEGI Marco Geoestadístico 2026: caserío disperso';
+COMMENT ON TABLE inegi.poligono_externo_localidad IS 'INEGI Marco Geoestadístico 2026: polígono externo de localidad rural con caserío disperso';
+COMMENT ON TABLE inegi.poligono_externo_manzana   IS 'INEGI Marco Geoestadístico 2026: polígono externo de manzana (caserío disperso en periferia urbana)';
+COMMENT ON TABLE inegi.territorio_insular         IS 'INEGI Marco Geoestadístico 2026: territorio insular';
+COMMENT ON TABLE inegi.servicios_area             IS 'INEGI Marco Geoestadístico 2026: servicios de área (camellones, parques, deportivos)';
+COMMENT ON TABLE inegi.servicios_linea            IS 'INEGI Marco Geoestadístico 2026: servicios de línea (ríos, ferrocarril, corrientes)';
+COMMENT ON TABLE inegi.servicios_puntos           IS 'INEGI Marco Geoestadístico 2026: servicios puntuales (escuelas, templos, salud, etc.)';
 
 COMMIT;
 

@@ -12,6 +12,8 @@ config/proyectos/*.json
 # ── Salida generada ──
 salida/
 *.png
+!assets/*.png
+!planos_auto_plugin/icon.png
 *.pdf
 log_*.txt
 
