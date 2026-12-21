@@ -13,6 +13,7 @@ from qgis.core import (
     QgsCoordinateReferenceSystem,
     QgsCoordinateTransform,
     QgsFeature,
+    QgsField,
     QgsFillSymbol,
     QgsGeometry,
     QgsLayoutItemMap,
@@ -24,6 +25,7 @@ from qgis.core import (
     QgsSingleSymbolRenderer,
     QgsVectorLayer,
 )
+from qgis.PyQt.QtCore import QVariant
 from datetime import datetime
 
 from core.capas      import (
@@ -987,6 +989,12 @@ def generar_composiciones(cfg: dict) -> None:
             cfg_capa.get("campo_etiqueta") == "auto"
             or cfg_capa.get("numerar_leyenda", False)
         )
+
+        # "categoria_expresion": agrupa clases con una expresión QGIS en un
+        # campo virtual llamado como 'campo_categoria' (p. ej. USyV por tipo).
+        if cfg_capa.get("categoria_expresion") and campo_cat:
+            capa_recortada.addExpressionField(
+                cfg_capa["categoria_expresion"], QgsField(campo_cat, QVariant.String))
 
         if qml_ruta and os.path.exists(qml_ruta):
             capa_recortada.loadNamedStyle(qml_ruta)

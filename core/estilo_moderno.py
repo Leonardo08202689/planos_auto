@@ -29,6 +29,7 @@ el estilo de la plantilla: este módulo nunca debe tumbar una corrida.
 
 import math
 import re
+import textwrap
 import traceback
 
 from qgis.PyQt.QtCore import QPointF, QSizeF, Qt
@@ -812,14 +813,28 @@ def _estilizar_mapa(comp, map_item, cfg_capa, opts, ctx, log):
 # Leyendas
 # ---------------------------------------------------------------------------
 
+def _reacomodar_categorias(capas, ancho):
+    for c in capas:
+        r = c.renderer()
+        if r is None or r.type() != "categorizedSymbol":
+            continue
+        for i, cat in enumerate(r.categories()):
+            r.updateCategoryLabel(i, textwrap.fill(cat.label().replace("\n", " "), ancho))
+
+
 def _grupo_leyenda(capa):
     """Grupo de la leyenda: el del estilo (p. ej. HIDROGRAFÍA) o el de la config."""
     return capa.customProperty("estilo/grupo_leyenda") or capa.customProperty("grupo_leyenda")
 
 
-def _estilo_leyenda(leyenda, opts, capas, titulo=None, tam=8.0, grande=False, compacto=1.0):
+def _estilo_leyenda(leyenda, opts, capas, titulo=None, tam=8.0, grande=False, compacto=1.0,
+                    ancho_mm=None):
     """'compacto' (< 1) reduce en proporción símbolos y separaciones, para
-    leyendas con muchas entradas que no caben a tamaño normal."""
+    leyendas con muchas entradas que no caben a tamaño normal. 'ancho_mm'
+    reparte los nombres largos de las categorías según el ancho del panel."""
+    if ancho_mm:
+        # ~0.18 mm por punto de letra y carácter; 14 mm para símbolo y márgenes
+        _reacomodar_categorias(capas, max(20, int((ancho_mm - 14) / (tam * 0.18))))
     leyenda.setAutoUpdateModel(False)
     raiz = leyenda.model().rootGroup()
     raiz.clear()
@@ -1005,11 +1020,12 @@ def _panel_lateral(comp, ids, map_item, info, cfg, cfg_capa, opts, ctx, log):
     if leyenda is not None:
         # Si la simbología no cabe en su espacio (figuras con varias capas
         # categorizadas), se baja la letra paso a paso en vez de recortarla.
-        alto_max = (T + H * 0.52 if plano else y_sep2) - y_sep1 - 7
+        alto_max = (T + H * 0.56 if plano else y_sep2) - y_sep1 - 7
         tam = 10.5 if plano else 7.5
         for paso in range(5):
             _estilo_leyenda(leyenda, opts, info["capas_leyenda"], "SIMBOLOGÍA",
-                            tam, grande=plano and paso < 2, compacto=1.0 - 0.15 * paso)
+                            tam, grande=plano and paso < 2, compacto=1.0 - 0.15 * paso,
+                            ancho_mm=W)
             leyenda.updateLegend()
             try:
                 alto_ley = QgsLegendRenderer(
@@ -1023,7 +1039,7 @@ def _panel_lateral(comp, ids, map_item, info, cfg, cfg_capa, opts, ctx, log):
         if plano:
             # El bloque de simbología mide lo que su contenido: sin huecos
             # cuando hay pocas categorías, con tope cuando hay muchas.
-            y_sep2 = min(max(y_sep1 + 1 + alto_ley + 5, T + H * 0.27), T + H * 0.52)
+            y_sep2 = min(max(y_sep1 + 1 + alto_ley + 5, T + H * 0.27), T + H * 0.56)
             y_sep3 = y_sep2 + H * 0.165
         _mover(leyenda, X, y_sep1 + 1, W, y_sep2 - y_sep1 - 2)
         leyenda.setZValue(10)

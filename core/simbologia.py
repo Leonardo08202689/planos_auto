@@ -234,7 +234,7 @@ def aplicar_renderer_categorizado(
         return str(v)
 
     valores = sorted(
-        [v for v in capa.dataProvider().uniqueValues(idx) if v is not None],
+        [v for v in capa.uniqueValues(idx) if v is not None],
         key=_orden_valor,
     )
     if not valores:
@@ -350,12 +350,11 @@ def aplicar_etiquetas_pal(
     del punto (para capas de centroides que solo existen como ancla de la etiqueta).
     'es_expresion' trata 'campo' como expresión QGIS (p. ej. para combinar varios
     campos en una sola etiqueta) en vez de un nombre de campo simple."""
-    if not campo:
-        return
-
     if ocultar_simbolo:
         simbolo = QgsMarkerSymbol.createSimple({"color": "0,0,0,0", "outline_style": "no"})
         capa_centroides.setRenderer(QgsSingleSymbolRenderer(simbolo))
+    if not campo:
+        return
 
     pal              = QgsPalLayerSettings()
     pal.fieldName    = campo

@@ -295,8 +295,9 @@
       "nombre_plano": "PLANO. TIPOS DE VEGETACIÓN",
       "nombre_capa": "Vegetacion",
       "titulo_capa": "USO DE SUELO Y VEGETACIÓN",
-      "campo_categoria": "descripcio",
-      "campo_etiqueta": "descripcio",
+      "campo_categoria": "categoria_usv",
+      "categoria_expresion": "CASE WHEN \"tipages\" = 'Riego' THEN 'Agricultura de riego' WHEN \"tipages\" = 'Temporal' THEN 'Agricultura de temporal' WHEN \"tipages\" = 'Humedad' THEN 'Agricultura de humedad' WHEN \"tipages\" = 'Agroindustrial' THEN 'Área agroindustrial' WHEN \"tip_veg\" IN ('Popal', 'Tular') THEN 'Vegetación hidrófila (popal, tular)' WHEN \"descripcio\" IN ('Desprovisto De Vegetación', 'Sin Vegetación Aparente') THEN 'Sin vegetación aparente' WHEN \"desveg\" = 'Secundaria' THEN 'Vegetación secundaria de ' || lower(\"tip_veg\") ELSE upper(left(\"descripcio\", 1)) || lower(substr(\"descripcio\", 2)) END",
+      "campo_etiqueta": "",
       "paleta": "vegetacion",
       "fuente": "Conjunto de datos vectoriales de Uso del Suelo y Vegetación. Escala 1:250 000. Serie VIII. INEGI."
     },
