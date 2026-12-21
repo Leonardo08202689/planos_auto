@@ -26,14 +26,6 @@
       "capas_postgis": [
         {
           "tipo_geom": "linea",
-          "nombre": "Curvas de nivel",
-          "color": "170,150,120,200",
-          "ancho_linea": "0.2",
-          "schema": "cartografia_base",
-          "tabla_postgis": "cnit50k_2026_curva_nivel_l"
-        },
-        {
-          "tipo_geom": "linea",
           "nombre": "Corrientes de agua",
           "grupo_leyenda": "CORRIENTES DE AGUA",
           "categorias": {
@@ -110,17 +102,20 @@
     },
     {
       "tipo": "capas_combinadas",
-      "nombre_plano": "PLANO. SISTEMA AMBIENTAL",
-      "nombre_capa": "Sistema_Ambiental",
+      "nombre_plano": "PLANO. REGIÓN ECOLÓGICA",
+      "nombre_capa": "Region_Ecologica",
       "centrar_en": {
         "capa_qgis": "region_ecologica"
       },
       "capas_postgis": [
         {
           "tipo_geom": "linea",
-          "nombre": "Curvas de nivel",
-          "color": "190,170,90,180",
-          "ancho_linea": "0.2",
+          "nombre": "Curvas de nivel (cada 50 m)",
+          "color": "255,215,0,255",
+          "color_borde": "70,45,0,220",
+          "ancho_linea": "0.5",
+          "filtro_extra": "CAST(elevacion AS integer) % 50 = 0",
+          "campo_etiqueta": "to_string(to_int(\"elevacion\")) || ' m'",
           "schema": "cartografia_base",
           "tabla_postgis": "cnit50k_2026_curva_nivel_l"
         },
@@ -174,13 +169,13 @@
         },
         {
           "capa_qgis": "region_ecologica",
-          "nombre": "Sistema Ambiental Regional",
+          "nombre": "Región Ecológica",
           "color": "0,0,0,0",
-          "color_borde": "10,70,230,255",
+          "color_borde": "220,0,160,255",
           "ancho_borde": "1.4"
         }
       ],
-      "fuente": "Delimitación del SAR del proyecto. Hidrografía y curvas de nivel: Conjunto nacional de información topográfica 1:50 000, 2026. INEGI."
+      "fuente": "Delimitación de la región ecológica del proyecto. Hidrografía y curvas de nivel: Conjunto nacional de información topográfica 1:50 000, 2026. INEGI."
     },
     {
       "tipo": "capas_combinadas",
@@ -203,9 +198,9 @@
       "capas_postgis": [
         {
           "capa_qgis": "region_ecologica",
-          "nombre": "Región Ecológica Regional",
+          "nombre": "Región Ecológica",
           "color": "0,0,0,0",
-          "color_borde": "10,70,230,255",
+          "color_borde": "220,0,160,255",
           "ancho_borde": "1.4"
         }
       ],
@@ -219,9 +214,9 @@
         "capas": [
           {
             "capa_qgis": "region_ecologica",
-            "nombre": "Sistema Ambiental Regional",
+            "nombre": "Región Ecológica",
             "color": "0,0,0,0",
-            "color_borde": "10,70,230,255",
+            "color_borde": "220,0,160,255",
             "ancho_borde": "1.4",
             "tipo_geom": "area"
           }
@@ -245,9 +240,9 @@
         "capas": [
           {
             "capa_qgis": "region_ecologica",
-            "nombre": "Sistema Ambiental Regional",
+            "nombre": "Región Ecológica",
             "color": "0,0,0,0",
-            "color_borde": "10,70,230,255",
+            "color_borde": "220,0,160,255",
             "ancho_borde": "1.4",
             "tipo_geom": "area"
           }
@@ -270,9 +265,9 @@
         "capas": [
           {
             "capa_qgis": "region_ecologica",
-            "nombre": "Sistema Ambiental Regional",
+            "nombre": "Región Ecológica",
             "color": "0,0,0,0",
-            "color_borde": "10,70,230,255",
+            "color_borde": "220,0,160,255",
             "ancho_borde": "1.4",
             "tipo_geom": "area"
           }
@@ -295,9 +290,9 @@
         "capas": [
           {
             "capa_qgis": "region_ecologica",
-            "nombre": "Sistema Ambiental Regional",
+            "nombre": "Región Ecológica",
             "color": "0,0,0,0",
-            "color_borde": "10,70,230,255",
+            "color_borde": "220,0,160,255",
             "ancho_borde": "1.4",
             "tipo_geom": "area"
           },
@@ -337,9 +332,9 @@
         "capas": [
           {
             "capa_qgis": "region_ecologica",
-            "nombre": "Sistema Ambiental Regional",
+            "nombre": "Región Ecológica",
             "color": "0,0,0,0",
-            "color_borde": "10,70,230,255",
+            "color_borde": "220,0,160,255",
             "ancho_borde": "1.4",
             "tipo_geom": "area"
           }
@@ -363,9 +358,9 @@
         "capas": [
           {
             "capa_qgis": "region_ecologica",
-            "nombre": "Sistema Ambiental Regional",
+            "nombre": "Región Ecológica",
             "color": "0,0,0,0",
-            "color_borde": "10,70,230,255",
+            "color_borde": "220,0,160,255",
             "ancho_borde": "1.4",
             "tipo_geom": "area"
           }
@@ -433,9 +428,9 @@
         },
         {
           "capa_qgis": "region_ecologica",
-          "nombre": "Sistema Ambiental Regional",
+          "nombre": "Región Ecológica",
           "color": "0,0,0,0",
-          "color_borde": "10,70,230,255",
+          "color_borde": "220,0,160,255",
           "ancho_borde": "1.4"
         }
       ],
@@ -477,9 +472,9 @@
       "capas_postgis": [
         {
           "capa_qgis": "region_ecologica",
-          "nombre": "Sistema Ambiental Regional",
+          "nombre": "Región Ecológica",
           "color": "0,0,0,0",
-          "color_borde": "10,70,230,255",
+          "color_borde": "220,0,160,255",
           "ancho_borde": "1.4"
         },
         {
@@ -543,9 +538,9 @@
         "capas": [
           {
             "capa_qgis": "region_ecologica",
-            "nombre": "Sistema Ambiental Regional",
+            "nombre": "Región Ecológica",
             "color": "0,0,0,0",
-            "color_borde": "10,70,230,255",
+            "color_borde": "220,0,160,255",
             "ancho_borde": "1.4",
             "tipo_geom": "area"
           },

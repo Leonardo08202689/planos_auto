@@ -86,6 +86,9 @@ DEFAULTS = {
     "opacidad_tematica": 0.5,
     # Escala a partir de la cual una figura se trata como "estatal".
     "escala_figura_estatal": 500000,
+    # Si el polígono del proyecto mide menos que esto en el papel (mm), se
+    # marca con la estrella del centroide: a esa escala el polígono no se ve.
+    "proyecto_min_mm": 5,
 }
 
 _NICE_KM = [0.01, 0.02, 0.05, 0.1, 0.2, 0.25, 0.5, 1, 2, 2.5, 5, 10, 20, 25, 50, 100, 200]
@@ -250,6 +253,12 @@ def _rule_single(capa, etiqueta):
     capa.setRenderer(QgsRuleBasedRenderer(raiz))
 
 
+def _paso_redondo(objetivo):
+    """1, 2 o 5 × 10^n más cercano a 'objetivo'."""
+    mag = 10 ** math.floor(math.log10(objetivo))
+    return min((n * mag for n in (1, 2, 5, 10)), key=lambda v: abs(math.log(v / objetivo)))
+
+
 def _escala_km(escala, mm_por_segmento=12.5):
     objetivo = escala * mm_por_segmento / 1e6
     return min(_NICE_KM, key=lambda v: abs(math.log(v / objetivo)))
@@ -325,6 +334,21 @@ def _estrella_proyecto(project, ctx):
         return c
 
     return _capa_cacheada(project, "[estilo] Punto del proyecto", fabrica)
+
+
+def _poligono_diminuto(map_item, ctx, project, min_mm) -> bool:
+    """¿El polígono del proyecto mide menos de 'min_mm' en el papel?"""
+    g = ctx.get("geom_poligono")
+    if g is None:
+        return False
+    try:
+        tr = QgsCoordinateTransform(ctx["crs_origen"], map_item.crs(), project)
+        bb = tr.transformBoundingBox(QgsGeometry(g).boundingBox())
+    except Exception:
+        return False
+    # Unidades del mapa por mm de papel
+    por_mm = map_item.extent().width() / map_item.sizeWithUnits().width()
+    return max(bb.width(), bb.height()) / por_mm < min_mm
 
 
 def _estado(project, ctx):
@@ -667,7 +691,7 @@ def _estilizar_mapa(comp, map_item, cfg_capa, opts, ctx, log):
                 # sustituye el contorno + máscara del estilo.
                 referencia_estado.append(c)
             _etiquetas_halo(c, opts)
-        elif _AGUA.search(c.name()):
+        elif _AGUA.search(c.name()) and not (c.renderer() and c.renderer().type() == "categorizedSymbol"):
             _estilo_agua(c)
         else:
             _etiquetas_halo(c, opts, 7.5)
@@ -678,14 +702,12 @@ def _estilizar_mapa(comp, map_item, cfg_capa, opts, ctx, log):
         # Las unidades ya se etiquetan solas: los centroides duplicarían el nombre
         capas = [c for c in capas if not c.name().startswith("centroides_")]
 
-    # 3. Marcador del proyecto
+    # 3. Marcador del proyecto: estrella si el polígono no se alcanza a ver
+    estrella = estatal or _poligono_diminuto(map_item, ctx, project, float(opts["proyecto_min_mm"]))
     nuevo = []
     for c in capas:
-        if c is poli:
-            nuevo.append(_estrella_proyecto(project, ctx) if estatal else _poligono_proyecto(project, ctx))
-        elif c is punto:
-            # En planos de detalle el polígono se ve; la estrella solo en estatales
-            nuevo.append(_estrella_proyecto(project, ctx) if estatal
+        if c is poli or c is punto:
+            nuevo.append(_estrella_proyecto(project, ctx) if estrella
                          else _poligono_proyecto(project, ctx))
         else:
             nuevo.append(c)
@@ -750,6 +772,12 @@ def _estilizar_mapa(comp, map_item, cfg_capa, opts, ctx, log):
         if estatal:
             g.setIntervalX(100000)
             g.setIntervalY(100000)
+        else:
+            # Coordenadas redondas (…500, 1000, 2000…), unas 6 líneas por eje
+            ext = map_item.extent()
+            paso = _paso_redondo(max(ext.width(), ext.height()) / 6)
+            g.setIntervalX(paso)
+            g.setIntervalY(paso)
 
     # 6. Flecha del norte en negro
     for it in comp.items():
@@ -775,7 +803,7 @@ def _estilizar_mapa(comp, map_item, cfg_capa, opts, ctx, log):
                              if c.type() == QgsMapLayerType.VectorLayer
                              and not c.name().startswith("centroides_")
                              and not c.name().startswith("[estilo] Máscara")
-                             and (not c.customProperty("estilo/grupo_leyenda")
+                             and (not _grupo_leyenda(c)
                                   or _hay_en_mapa(c, map_item, project))]
     return info
 
@@ -784,6 +812,11 @@ def _estilizar_mapa(comp, map_item, cfg_capa, opts, ctx, log):
 # Leyendas
 # ---------------------------------------------------------------------------
 
+def _grupo_leyenda(capa):
+    """Grupo de la leyenda: el del estilo (p. ej. HIDROGRAFÍA) o el de la config."""
+    return capa.customProperty("estilo/grupo_leyenda") or capa.customProperty("grupo_leyenda")
+
+
 def _estilo_leyenda(leyenda, opts, capas, titulo=None, tam=8.0, grande=False, compacto=1.0):
     """'compacto' (< 1) reduce en proporción símbolos y separaciones, para
     leyendas con muchas entradas que no caben a tamaño normal."""
@@ -791,12 +824,12 @@ def _estilo_leyenda(leyenda, opts, capas, titulo=None, tam=8.0, grande=False, co
     raiz = leyenda.model().rootGroup()
     raiz.clear()
     # Primero las capas sueltas, luego los grupos (p. ej. HIDROGRAFÍA)
-    sueltas = [c for c in capas if not c.customProperty("estilo/grupo_leyenda")]
-    agrupadas = [c for c in capas if c.customProperty("estilo/grupo_leyenda")]
+    sueltas = [c for c in capas if not _grupo_leyenda(c)]
+    agrupadas = [c for c in capas if _grupo_leyenda(c)]
     grupos = {}
     for c in sueltas + agrupadas:
         _rule_single(c, c.name().replace("[estilo] ", ""))
-        nombre_grupo = c.customProperty("estilo/grupo_leyenda")
+        nombre_grupo = _grupo_leyenda(c)
         if nombre_grupo:
             if nombre_grupo not in grupos:
                 grupos[nombre_grupo] = raiz.addGroup(nombre_grupo)

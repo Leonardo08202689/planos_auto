@@ -422,10 +422,11 @@ def aplicar_etiquetas_poligonos_grandes(
     if not campo:
         return
 
-    pal           = QgsPalLayerSettings()
-    pal.fieldName = campo
-    pal.enabled   = True
-    pal.placement = QgsPalLayerSettings.Horizontal
+    pal              = QgsPalLayerSettings()
+    pal.fieldName    = campo
+    pal.isExpression = True  # acepta nombre de campo o expresión ("nom_geo")
+    pal.enabled      = True
+    pal.placement    = QgsPalLayerSettings.Horizontal
 
     fmt = QgsTextFormat()
     fmt.setFont(QFont("Arial", 8, QFont.Bold))

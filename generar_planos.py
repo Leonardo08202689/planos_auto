@@ -687,6 +687,8 @@ def generar_composiciones(cfg: dict) -> None:
                     continue
                 capa_r.setName(spec.get("nombre", spec["tabla_postgis"]))
                 capa_r.setRenderer(renderer_desde_spec(spec))
+                if spec.get("grupo_leyenda"):
+                    capa_r.setCustomProperty("grupo_leyenda", spec["grupo_leyenda"])
                 if spec.get("campo_etiqueta"):
                     if geom_spec == "linea":
                         aplicar_etiquetas_linea(capa_r, spec["campo_etiqueta"], log,
