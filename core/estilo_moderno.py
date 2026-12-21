@@ -139,6 +139,13 @@ def _km_unit():
         return QgsUnitTypes.DistanceKilometers
 
 
+def _m_unit():
+    try:
+        return Qgis.DistanceUnit.Meters
+    except AttributeError:  # QGIS < 3.30
+        return QgsUnitTypes.DistanceMeters
+
+
 def _prop(nombre):
     """QgsPalLayerSettings.Property.<nombre> en QGIS nuevos, o el enum viejo."""
     try:
@@ -852,12 +859,15 @@ def _estilizar_mapa(comp, map_item, cfg_capa, opts, ctx, log):
 
     map_item.invalidateCache()
     map_item.refresh()
-    info["capas_leyenda"] = [c for c in capas
+    info["capas_leyenda"] = sorted([c for c in capas
                              if c.type() == QgsMapLayerType.VectorLayer
                              and not c.name().startswith("centroides_")
                              and not c.name().startswith("[estilo] Máscara")
                              and (not _grupo_leyenda(c)
-                                  or _hay_en_mapa(c, map_item, project))]
+                                  or _hay_en_mapa(c, map_item, project))],
+                                   # El proyecto siempre al principio de la simbología
+                                   key=lambda c: 0 if c.name() in ("[estilo] Área del proyecto",
+                                                                   "[estilo] Punto del proyecto") else 1)
     return info
 
 
@@ -963,13 +973,21 @@ def _barra(comp, map_item, opts, mm_seg=12.5, halo=False, item=None, tam=None):
         comp.addLayoutItem(item)
     item.setLinkedMap(map_item)
     item.setStyle("Line Ticks Up" if halo else "Single Box")
-    item.setUnits(_km_unit())
-    item.setUnitLabel("km")
+    km = _escala_km(map_item.scale(), mm_seg)
+    if km * 2 < 1:
+        # Barras de menos de 1 km en metros ("0 / 20 / 40 m", no "0,02 km")
+        item.setUnits(_m_unit())
+        item.setUnitLabel("m")
+        km_o_m = round(km * 1000, 6)
+    else:
+        item.setUnits(_km_unit())
+        item.setUnitLabel("km")
+        km_o_m = km
     item.setMapUnitsPerScaleBarUnit(1)
     item.setSegmentSizeMode(QgsScaleBarSettings.SegmentSizeFixed)
     item.setNumberOfSegments(2)
     item.setNumberOfSegmentsLeft(0)
-    item.setUnitsPerSegment(_escala_km(map_item.scale(), mm_seg))
+    item.setUnitsPerSegment(km_o_m)
     try:
         from qgis.core import QgsBasicNumericFormat
         nf = QgsBasicNumericFormat()
@@ -1108,7 +1126,8 @@ def _panel_lateral(comp, ids, map_item, info, cfg, cfg_capa, opts, ctx, log):
     if plano:
         y -= 5.0  # la barra ya dice "km": sin rótulo "Kilómetros" aparte
     else:
-        _etiqueta(comp, opts, "lbl_km", "Kilómetros", X, y, W, 4, _fmt(opts, 6.5, False, "#3a3a3a"))
+        _etiqueta(comp, opts, "lbl_km", "Metros" if barra.unitLabel() == "m" else "Kilómetros",
+                  X, y, W, 4, _fmt(opts, 6.5, False, "#3a3a3a"))
     lbl_crs = comp.itemById(ids.get("lbl_coordsys", "lbl_coordsys"))
     zona = map_item.crs().description()
     _etiqueta(comp, opts, ids.get("lbl_coordsys", "lbl_coordsys"),

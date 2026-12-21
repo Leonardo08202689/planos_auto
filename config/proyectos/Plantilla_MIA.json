@@ -670,7 +670,8 @@
       "nombre_capa": "Vertices_Proyecto",
       "marcador": "poligono",
       "opacidad": 1.0,
-      "fuente": "Vértices del Área designada para Generadores y Tanques."
+      "fuente": "Vértices del Área designada para Generadores y Tanques.",
+      "titulo_capa": "Vértices del proyecto"
     },
     {
       "tipo": "capas_combinadas",
