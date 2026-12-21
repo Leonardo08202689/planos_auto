@@ -382,8 +382,9 @@
       "nombre_capa": "Geologia",
       "titulo_capa": "GEOLOGÍA",
       "key": "id",
-      "campo_categoria": "tipo_roca",
-      "campo_etiqueta": "tipo_roca",
+      "campo_categoria": "categoria_geo",
+      "categoria_expresion": "CASE WHEN \"clave_sgm\" = 'H2O' OR \"litologia\" = 'No aplicable' THEN coalesce(\"clave_sgm\", '') || ' – Cuerpo de agua' ELSE \"clave_sgm\" || ' – ' || \"litologia\" || CASE WHEN \"edinicio\" IS NULL OR \"edinicio\" = 'No aplicable' THEN '' WHEN \"edfinal\" IS NULL OR \"edfinal\" IN ('No aplicable', \"edinicio\") THEN ' (' || \"edinicio\" || ')' ELSE ' (' || \"edinicio\" || '–' || \"edfinal\" || ')' END END",
+      "campo_etiqueta": "clave_sgm",
       "paleta": "geologia",
       "fuente": "Servicio Geológico Mexicano (SGM), Continuo Nacional de Geología, escala 1:250 000."
     },
