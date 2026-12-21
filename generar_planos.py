@@ -29,6 +29,7 @@ from qgis.core import (
 )
 from qgis.PyQt.QtCore import QVariant
 from datetime import datetime
+import json
 
 from core.capas      import (
     cargar_capa_extra,
@@ -331,6 +332,10 @@ def generar_composiciones(cfg: dict) -> None:
         # Aplicar defaults_capa
         cfg_capa = dict(cfg.get("defaults_capa", {}))
         cfg_capa.update(cfg_capa_raw)
+        # "{cve_ent}" en la config = estado donde cae el proyecto (figuras
+        # estatales de una plantilla que sirve para cualquier estado)
+        if capas_ref.get("cve_ent"):
+            cfg_capa = json.loads(json.dumps(cfg_capa).replace("{cve_ent}", capas_ref["cve_ent"]))
 
         def _fallo():
             return {

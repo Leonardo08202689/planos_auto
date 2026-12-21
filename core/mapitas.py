@@ -205,6 +205,7 @@ def preparar_capas_referencia(centroid_geom, crs_proyecto, pg: dict,
         "ext_municipal":     ext_mun,
         "nomgeo_estado":     ub["nomgeo_estado"],
         "nomgeo_municipio":  ub["nomgeo_municipio"],
+        "cve_ent":           ub["cve_ent"],
     }
 
 

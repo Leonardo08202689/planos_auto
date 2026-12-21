@@ -418,75 +418,154 @@
       "fuente": "Climas 1902-2011, resolución 250 m. INEGI, 2020."
     },
     {
-      "tipo": "capas_combinadas",
-      "nombre_plano": "PLANO. ÁREAS NATURALES PROTEGIDAS",
-      "nombre_capa": "ANP",
-      "escala": 100000,
-      "capas_postgis": [
-        {
-          "capa_qgis": "region_ecologica",
-          "nombre": "Región Ecológica",
-          "color": "0,0,0,0",
-          "color_borde": "220,0,160,255",
-          "ancho_borde": "1.4"
-        },
-        {
-          "tabla_postgis": "aica_nacional",
-          "nombre": "AICA",
-          "grupo_leyenda": "AICA",
-          "color": "255,215,0,45",
-          "color_borde": "215,165,0,255",
-          "campo_etiqueta": "nombre",
-          "leyenda_por": "nombre",
-          "ancho_borde": "1.2",
-          "estilo_borde": "dash"
-        },
-        {
-          "tabla_postgis": "regiones_hidrologicas_prioritarias",
-          "nombre": "RHP",
-          "grupo_leyenda": "REGIÓN HIDROLÓGICA PRIORITARIA",
-          "color": "40,170,140,70",
-          "color_borde": "20,120,100,255",
-          "patron": "f_diagonal",
-          "campo_etiqueta": "nombre",
-          "leyenda_por": "nombre",
-          "ancho_borde": "0.8"
-        },
-        {
-          "tabla_postgis": "regiones_terrestres_prioritarias",
-          "nombre": "RTP",
-          "grupo_leyenda": "REGIÓN TERRESTRE PRIORITARIA",
-          "color": "245,166,35,80",
-          "color_borde": "190,110,0,255",
-          "patron": "b_diagonal",
-          "campo_etiqueta": "nombre",
-          "leyenda_por": "nombre",
-          "ancho_borde": "0.8"
-        },
-        {
-          "tabla_postgis": "anp_estatales",
-          "nombre": "ANP Estatales",
-          "grupo_leyenda": "ANP ESTATAL",
-          "color": "240,220,0,90",
-          "color_borde": "60,60,0,255",
-          "patron": "f_diagonal",
-          "campo_etiqueta": "nombre",
-          "leyenda_por": "nombre",
-          "ancho_borde": "0.8"
-        },
-        {
-          "tabla_postgis": "anp_federales",
-          "nombre": "ANP Federales",
-          "grupo_leyenda": "ANP FEDERAL",
-          "color": "120,180,240,90",
-          "color_borde": "30,90,180,255",
-          "patron": "b_diagonal",
-          "campo_etiqueta": "nombre",
-          "leyenda_por": "nombre",
-          "ancho_borde": "0.8"
-        }
-      ],
-      "fuente": "CONANP (ANP federales), ANP estatales, CONABIO (RTP, RHP, AICA)."
+      "_grupo": "Figuras de áreas de conservación (una por tipo, a nivel estatal, como en la LAI)",
+      "tabla_postgis": "anp_federales",
+      "nombre_plano": "FIGURA. UBICACIÓN DEL PROYECTO RESPECTO A ÁREAS NATURALES PROTEGIDAS FEDERALES",
+      "nombre_capa": "ANP_Federales",
+      "titulo_capa": "ANP federales en el estado",
+      "escala": 4000000,
+      "campo_categoria": "num_anp",
+      "campo_legenda_extra": "nombre",
+      "campo_etiqueta": "num_anp",
+      "paleta": "conservacion",
+      "marcador": "punto",
+      "sin_bbox_filter": true,
+      "sin_basemap": true,
+      "leyenda_centrada": true,
+      "recortar_a": {
+        "schema": "cartografia_base",
+        "tabla_postgis": "mexico_estados",
+        "filtro_extra": "cve_ent = '{cve_ent}'"
+      },
+      "centrar_en": {
+        "schema": "cartografia_base",
+        "tabla_postgis": "mexico_estados",
+        "filtro_extra": "cve_ent = '{cve_ent}'"
+      },
+      "layout_nombre": "Plantilla_Figurasv2",
+      "ids_override": {
+        "mapa": "Mapa 1"
+      },
+      "fuente": "Áreas naturales protegidas federales. CONANP."
+    },
+    {
+      "tabla_postgis": "anp_estatales",
+      "nombre_plano": "FIGURA. UBICACIÓN DEL PROYECTO RESPECTO A ÁREAS NATURALES PROTEGIDAS ESTATALES",
+      "nombre_capa": "ANP_Estatales",
+      "titulo_capa": "ANP estatales en el estado",
+      "escala": 4000000,
+      "campo_categoria": "nombre",
+      "campo_etiqueta": "nombre",
+      "numerar_leyenda": true,
+      "paleta": "conservacion",
+      "marcador": "punto",
+      "sin_bbox_filter": true,
+      "sin_basemap": true,
+      "leyenda_centrada": true,
+      "recortar_a": {
+        "schema": "cartografia_base",
+        "tabla_postgis": "mexico_estados",
+        "filtro_extra": "cve_ent = '{cve_ent}'"
+      },
+      "centrar_en": {
+        "schema": "cartografia_base",
+        "tabla_postgis": "mexico_estados",
+        "filtro_extra": "cve_ent = '{cve_ent}'"
+      },
+      "layout_nombre": "Plantilla_Figurasv2",
+      "ids_override": {
+        "mapa": "Mapa 1"
+      },
+      "fuente": "Áreas naturales protegidas estatales. Gobierno del estado."
+    },
+    {
+      "tabla_postgis": "regiones_terrestres_prioritarias",
+      "nombre_plano": "FIGURA. UBICACIÓN DEL PROYECTO RESPECTO A REGIONES TERRESTRES PRIORITARIAS",
+      "nombre_capa": "RTP",
+      "titulo_capa": "Regiones terrestres prioritarias en el estado",
+      "escala": 4000000,
+      "campo_categoria": "clave",
+      "campo_legenda_extra": "nombre",
+      "campo_etiqueta": "clave",
+      "paleta": "conservacion",
+      "marcador": "punto",
+      "sin_bbox_filter": true,
+      "sin_basemap": true,
+      "leyenda_centrada": true,
+      "recortar_a": {
+        "schema": "cartografia_base",
+        "tabla_postgis": "mexico_estados",
+        "filtro_extra": "cve_ent = '{cve_ent}'"
+      },
+      "centrar_en": {
+        "schema": "cartografia_base",
+        "tabla_postgis": "mexico_estados",
+        "filtro_extra": "cve_ent = '{cve_ent}'"
+      },
+      "layout_nombre": "Plantilla_Figurasv2",
+      "ids_override": {
+        "mapa": "Mapa 1"
+      },
+      "fuente": "Regiones terrestres prioritarias de México. CONABIO."
+    },
+    {
+      "tabla_postgis": "regiones_hidrologicas_prioritarias",
+      "nombre_plano": "FIGURA. UBICACIÓN DEL PROYECTO RESPECTO A REGIONES HIDROLÓGICAS PRIORITARIAS",
+      "nombre_capa": "RHP",
+      "titulo_capa": "Regiones hidrológicas prioritarias en el estado",
+      "escala": 4000000,
+      "campo_categoria": "rhpri4mgw_",
+      "campo_legenda_extra": "nombre",
+      "campo_etiqueta": "rhpri4mgw_",
+      "paleta": "conservacion",
+      "marcador": "punto",
+      "sin_bbox_filter": true,
+      "sin_basemap": true,
+      "leyenda_centrada": true,
+      "recortar_a": {
+        "schema": "cartografia_base",
+        "tabla_postgis": "mexico_estados",
+        "filtro_extra": "cve_ent = '{cve_ent}'"
+      },
+      "centrar_en": {
+        "schema": "cartografia_base",
+        "tabla_postgis": "mexico_estados",
+        "filtro_extra": "cve_ent = '{cve_ent}'"
+      },
+      "layout_nombre": "Plantilla_Figurasv2",
+      "ids_override": {
+        "mapa": "Mapa 1"
+      },
+      "fuente": "Regiones hidrológicas prioritarias de México. CONABIO."
+    },
+    {
+      "tabla_postgis": "aica_nacional",
+      "nombre_plano": "FIGURA. UBICACIÓN DE LA AICA MÁS PRÓXIMA AL PROYECTO",
+      "nombre_capa": "AICA",
+      "titulo_capa": "AICA en el estado",
+      "escala": 4000000,
+      "campo_categoria": "nombre",
+      "campo_etiqueta": "auto",
+      "paleta": "conservacion",
+      "marcador": "punto",
+      "sin_bbox_filter": true,
+      "sin_basemap": true,
+      "leyenda_centrada": true,
+      "recortar_a": {
+        "schema": "cartografia_base",
+        "tabla_postgis": "mexico_estados",
+        "filtro_extra": "cve_ent = '{cve_ent}'"
+      },
+      "centrar_en": {
+        "schema": "cartografia_base",
+        "tabla_postgis": "mexico_estados",
+        "filtro_extra": "cve_ent = '{cve_ent}'"
+      },
+      "layout_nombre": "Plantilla_Figurasv2",
+      "ids_override": {
+        "mapa": "Mapa 1"
+      },
+      "fuente": "Áreas de importancia para la conservación de las aves. CONABIO."
     },
     {
       "tipo": "capas_combinadas",
