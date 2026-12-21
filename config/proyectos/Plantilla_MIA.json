@@ -862,7 +862,9 @@
         "mapa": "Mapa 1"
       },
       "fuente": "Modelo de Ordenamiento Ecológico General del Territorio (MOEGT), SEMARNAT.",
-      "leyenda_otras": "Otras unidades ambientales biofísicas"
+      "leyenda_otras": "Otras unidades ambientales biofísicas",
+      "prefijo_resaltado": "'UAB ' || to_string(to_int(\"uab\"))",
+      "detalle_resaltado": "'Política ambiental: ' || replace(lower(\"politica\"), array('restauracion', 'proteccion', 'preservacion', 'conservacion', 'mineria', 'energia', 'pesca', 'turistico'), array('restauración', 'protección', 'preservación', 'conservación', 'minería', 'energía', 'pesca', 'turístico')) || '\\n' || 'Rector del desarrollo: ' || replace(lower(\"rector\"), array('restauracion', 'proteccion', 'preservacion', 'conservacion', 'mineria', 'energia', 'pesca', 'turistico'), array('restauración', 'protección', 'preservación', 'conservación', 'minería', 'energía', 'pesca', 'turístico'))"
     },
     {
       "tipo": "capas_combinadas",
