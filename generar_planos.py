@@ -64,6 +64,7 @@ from core.simbologia import (
     aplicar_estilo_poligono,
     aplicar_estilo_vertices,
     aplicar_etiquetas_pal,
+    aplicar_etiqueta_radio,
     aplicar_etiquetas_linea,
     aplicar_etiquetas_poligonos_grandes,
     aplicar_opacidad_capa,
@@ -674,8 +675,7 @@ def generar_composiciones(cfg: dict) -> None:
                     spec.get("ancho_borde", "0.6"),
                 )))
                 if spec.get("etiquetar", True):
-                    aplicar_etiquetas_linea(capa_rad, "to_string(round(\"radio_m\", 1)) || ' m'", log,
-                                            es_expresion=True)
+                    aplicar_etiqueta_radio(capa_rad, "to_string(round(\"radio_m\", 1)) || ' m'", log)
                 capas_obj.append(capa_rad)
 
             for spec in cfg_capa.get("capas_postgis", []):

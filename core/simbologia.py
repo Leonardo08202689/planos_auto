@@ -450,3 +450,36 @@ def aplicar_etiquetas_poligonos_grandes(
     capa.setLabeling(QgsVectorLayerSimpleLabeling(pal))
     capa.triggerRepaint()
     log.debug(f" ✓ Etiquetas (solo polígonos grandes) en campo '{campo}'")
+
+
+def aplicar_etiqueta_radio(capa, expresion: str, log) -> None:
+    """Rótulo horizontal centrado arriba de cada anillo de radio (p. ej.
+    "500 m"), en vez de correr vertical sobre el contorno."""
+    pal = QgsPalLayerSettings()
+    pal.fieldName    = expresion
+    pal.isExpression = True
+    pal.enabled      = True
+    pal.placement    = _placement_over_point()
+
+    fmt = QgsTextFormat()
+    fmt.setFont(QFont("Arial", 8, QFont.Bold))
+    fmt.setSize(8)
+    fmt.setColor(QColor(30, 30, 30))
+    buf = QgsTextBufferSettings()
+    buf.setEnabled(True)
+    buf.setSize(1.0)
+    buf.setColor(QColor(255, 255, 255, 230))
+    fmt.setBuffer(buf)
+    pal.setFormat(fmt)
+
+    dd = pal.dataDefinedProperties()
+    dd.setProperty(QgsPalLayerSettings.PositionX, QgsProperty.fromExpression("x(centroid($geometry))"))
+    dd.setProperty(QgsPalLayerSettings.PositionY, QgsProperty.fromExpression("y_max($geometry)"))
+    dd.setProperty(QgsPalLayerSettings.Hali, QgsProperty.fromValue("Center"))
+    dd.setProperty(QgsPalLayerSettings.Vali, QgsProperty.fromValue("Bottom"))
+    pal.setDataDefinedProperties(dd)
+
+    capa.setLabelsEnabled(True)
+    capa.setLabeling(QgsVectorLayerSimpleLabeling(pal))
+    capa.triggerRepaint()
+    log.debug(" ✓ Rótulo de radio arriba del anillo")

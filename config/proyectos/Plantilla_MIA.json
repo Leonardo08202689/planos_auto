@@ -563,7 +563,106 @@
           "estilo_borde": "solid"
         }
       ],
-      "fuente": "Radio de 500 m a partir del centro del proyecto."
+      "fuente": "Radio de 500 m a partir del centro del proyecto. Vialidades, hidrografía y localidades: Conjunto nacional de información topográfica escala 1:50 000, 2026. INEGI.",
+      "capas_postgis": [
+        {
+          "nombre": "Cuerpos de agua",
+          "grupo_leyenda": "CUERPOS DE AGUA",
+          "categorias": {
+            "campo": "condicion",
+            "valores": [
+              {
+                "valor": "Perenne",
+                "etiqueta": "Perenne",
+                "color": "120,190,235,200",
+                "color_borde": "40,110,200,255"
+              },
+              {
+                "valor": "Intermitente",
+                "etiqueta": "Intermitente",
+                "color": "120,190,235,60",
+                "color_borde": "40,110,200,255",
+                "patron": "f_diagonal"
+              }
+            ]
+          },
+          "schema": "cartografia_base",
+          "tabla_postgis": "cnit50k_2026_cuerpo_agua_a"
+        },
+        {
+          "tipo_geom": "linea",
+          "nombre": "Corrientes de agua",
+          "grupo_leyenda": "CORRIENTES DE AGUA",
+          "categorias": {
+            "campo": "condicion",
+            "valores": [
+              {
+                "valor": "Perenne",
+                "etiqueta": "Perenne",
+                "color": "30,90,220,255",
+                "ancho_linea": "0.6"
+              },
+              {
+                "valor": "Intermitente",
+                "etiqueta": "Intermitente",
+                "color": "0,200,230,255",
+                "ancho_linea": "0.4"
+              }
+            ]
+          },
+          "schema": "cartografia_base",
+          "tabla_postgis": "cnit50k_2026_corriente_ag_l"
+        },
+        {
+          "nombre": "Localidades",
+          "color": "255,230,90,170",
+          "color_borde": "200,150,0,255",
+          "campo_etiqueta": "\"nom_geo\"",
+          "umbral_etiqueta": 0,
+          "schema": "cartografia_base",
+          "tabla_postgis": "cnit50k_2026_localidad_a"
+        },
+        {
+          "tipo_geom": "linea",
+          "nombre": "Caminos",
+          "grupo_leyenda": "VIALIDADES",
+          "categorias": {
+            "campo": "tipo",
+            "valores": [
+              {
+                "valor": "Terracería",
+                "etiqueta": "Terracería",
+                "color": "200,120,40,255",
+                "ancho_linea": "0.6"
+              },
+              {
+                "valor": "Brecha",
+                "etiqueta": "Brecha",
+                "color": "170,110,60,255",
+                "ancho_linea": "0.4"
+              },
+              {
+                "valor": "Vereda",
+                "etiqueta": "Vereda",
+                "color": "150,120,90,255",
+                "ancho_linea": "0.3"
+              }
+            ]
+          },
+          "schema": "cartografia_base",
+          "tabla_postgis": "cnit50k_2026_camino_l"
+        },
+        {
+          "tipo_geom": "linea",
+          "nombre": "Carreteras",
+          "grupo_leyenda": "VIALIDADES",
+          "color": "232,35,27,255",
+          "color_borde": "90,0,0,255",
+          "ancho_linea": "1.2",
+          "schema": "cartografia_base",
+          "tabla_postgis": "cnit50k_2026_carretera_l"
+        }
+      ]
     },
     {
       "tipo": "vertices",
