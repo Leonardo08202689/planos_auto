@@ -1196,7 +1196,7 @@ def _panel_lateral(comp, ids, map_item, info, cfg, cfg_capa, opts, ctx, log):
         if it is None:
             it = QgsLayoutItemLabel(comp)
             comp.addLayoutItem(it)
-            it.setText(f"Escala 1:{int(map_item.scale()):,}".replace(",", " ")
+            it.setText(f"Escala 1:{round(map_item.scale()):,}".replace(",", " ")
                        if id_k == "lbl_escala" else f"Fecha: {_fecha(cfg)}")
         _etiqueta(comp, opts, ids.get(id_k, id_k), it.text(), x, T + H - 6.5, W / 2, 5,
                   _fmt(opts, 8.5 if plano else 7), item=it)
