@@ -81,25 +81,30 @@ _COLORES_TOPOFORMA = {
     "cañada": "#cf8a5c", "cañón": "#b86a4a", "sierra": "#9c5b3c",
     "volc": "#8a4a5c", "cuerpo de agua": "#7fb6e6", "zona urbana": "#d9d9d9",
 }
-# Uso de suelo y vegetación (INEGI Serie VII/VIII, agrupado): agricultura en
-# amarillos, selvas en verdes de más claro (baja) a más oscuro (mediana).
+# Uso de suelo y vegetación (INEGI Serie VII/VIII): agricultura en amarillos,
+# selvas en verdes (más oscuro mientras más húmeda/alta); la vegetación
+# secundaria se aclara según su fase (ver _fase_secundaria).
 _COLORES_USV = {
     "agricultura de riego": "#f0c94d", "agricultura de temporal": "#f6e7a1",
-    "agricultura de humedad": "#d9e89c", "área agroindustrial": "#c9a0dc",
-    "pastizal natural": "#d8d27a", "pastizal": "#c7e07a", "asentamientos": "#e07a7a", "zona urbana": "#e07a7a",
-    "cuerpo de agua": "#7fb6e6", "desprovisto": "#d9d9d9", "sin vegetación": "#c8c8c8",
-    "vegetación hidrófila": "#4fa89a", "popal": "#62b6a6", "tular": "#3f9a8a", "manglar": "#2a7f62",
-    "vegetación de dunas": "#efe0bd", "vegetación secundaria de vegetación de dunas": "#e3cf9e",
-    "vegetación secundaria de sabana": "#d6c27a", "sabana": "#bfa84f",
-    "vegetación secundaria de selva baja caducifolia": "#a5d67e",
-    "vegetación secundaria de selva baja subcaducifolia": "#86c46c",
-    "vegetación secundaria de selva mediana subcaducifolia": "#62ad5a",
-    "vegetación secundaria de selva mediana subperennifolia": "#3f9450",
-    "vegetación secundaria de selva alta": "#2e7d46",
-    "vegetación secundaria": "#9fcf8f", "selva baja": "#4f9a3a",
-    "selva mediana": "#2f7f35", "selva alta": "#1f6a2c", "bosque": "#2e6b3f",
-    "matorral": "#b5a26a",
+    "agricultura de humedad": "#d9e89c", "agroindustrial": "#c9a0dc",
+    "pastizal cultivado": "#c7e07a", "pastizal inducido": "#d6e68a",
+    "pastizal natural": "#d8d27a", "asentamientos": "#e07a7a", "zona urbana": "#e07a7a",
+    "cuerpo de agua": "#7fb6e6", "desprovisto": "#bdbdbd", "sin vegetación": "#dcdcdc",
+    "popal": "#62b6a6", "tular": "#3f9a8a", "manglar": "#2a7f62",
+    "dunas costeras": "#d9c48f", "sabana": "#b39d45",
+    "selva baja caducifolia": "#5f9e3a", "selva baja subcaducifolia": "#4a8f3c",
+    "selva mediana subcaducifolia": "#33803a", "selva mediana subperennifolia": "#1f6e3a",
+    "selva alta": "#155c30", "bosque": "#2e6b3f", "matorral": "#a88f55",
 }
+# Cuánto se aclara (mezcla con blanco) la vegetación secundaria por fase
+_FASE_SECUNDARIA = {"arbórea": 0.25, "arbustiva": 0.45, "herbácea": 0.65}
+
+
+def _aclarar(hex_color: str, t: float) -> str:
+    r, g, b = (int(hex_color[i:i + 2], 16) for i in (1, 3, 5))
+    return "#" + "".join(f"{round(c + (255 - c) * t):02x}" for c in (r, g, b))
+
+
 _COLORES_FIJOS = {"suelos": _COLORES_SUELO, "topoformas": _COLORES_TOPOFORMA,
                   "vegetacion": _COLORES_USV}
 
@@ -113,7 +118,10 @@ def color_para_categoria(indice: int, valor: str, paleta: str = "default") -> st
     """Devuelve un color hex '#rrggbb' de la paleta; si se agota, genera uno por hash."""
     nombre = str(valor).strip().lower()
     for clave, color in _COLORES_FIJOS.get(paleta, {}).items():
-        if nombre.startswith(clave):
+        if clave in nombre:
+            if paleta == "vegetacion" and "secundaria" in nombre:
+                fase = next((t for f, t in _FASE_SECUNDARIA.items() if f in nombre), 0.45)
+                return _aclarar(color, fase)
             return color
     colores = _PALETAS.get(paleta) or _PALETAS["default"]
     if indice < len(colores):
