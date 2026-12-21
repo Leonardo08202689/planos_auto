@@ -58,8 +58,9 @@ _PALETAS = {
 }
 
 
-# Color fijo por grupo de suelo WRB (inspirado en la leyenda FAO/ISRIC): el
-# mismo suelo sale igual en todos los planos y grupos vecinos no se confunden.
+# Colores fijos por nombre de la unidad (se compara el inicio del nombre): la
+# misma unidad sale igual en todos los planos y las vecinas no se confunden.
+# Suelos: grupos WRB, inspirado en la leyenda FAO/ISRIC.
 _COLORES_SUELO = {
     "acrisol": "#f4b183", "alisol": "#f2d24b", "andosol": "#b35a3a",
     "arenosol": "#f2e18c", "calcisol": "#f3e6b3", "cambisol": "#f0b05a",
@@ -73,20 +74,27 @@ _COLORES_SUELO = {
     "umbrisol": "#7a8a5c", "vertisol": "#8c7bb3",
     "cuerpo de agua": "#7fb6e6", "zona urbana": "#d9d9d9",
 }
+# Topoformas (sistema de topoformas INEGI): de lo plano a lo abrupto.
+_COLORES_TOPOFORMA = {
+    "llanura": "#d9ec9b", "playa": "#f6eaa0", "bajada": "#f3d28a",
+    "valle": "#b7dd8e", "meseta": "#e8b36a", "lomer": "#e39a5a",
+    "cañada": "#cf8a5c", "cañón": "#b86a4a", "sierra": "#9c5b3c",
+    "volc": "#8a4a5c", "cuerpo de agua": "#7fb6e6", "zona urbana": "#d9d9d9",
+}
+_COLORES_FIJOS = {"suelos": _COLORES_SUELO, "topoformas": _COLORES_TOPOFORMA}
 
 
 def paletas_disponibles() -> list:
     """Nombres de paletas válidos para el campo 'paleta' del JSON."""
-    return list(_PALETAS)
+    return list(_PALETAS) + [p for p in _COLORES_FIJOS if p not in _PALETAS]
 
 
 def color_para_categoria(indice: int, valor: str, paleta: str = "default") -> str:
     """Devuelve un color hex '#rrggbb' de la paleta; si se agota, genera uno por hash."""
-    if paleta == "suelos":
-        nombre = str(valor).strip().lower()
-        for clave, color in _COLORES_SUELO.items():
-            if nombre.startswith(clave):
-                return color
+    nombre = str(valor).strip().lower()
+    for clave, color in _COLORES_FIJOS.get(paleta, {}).items():
+        if nombre.startswith(clave):
+            return color
     colores = _PALETAS.get(paleta) or _PALETAS["default"]
     if indice < len(colores):
         return colores[indice]

@@ -271,8 +271,8 @@
       "titulo_capa": "SISTEMA DE TOPOFORMAS",
       "campo_categoria": "nombre",
       "campo_etiqueta": "nombre",
-      "paleta": "geologia",
-      "fuente": "Conjunto de datos vectoriales Fisiográficos, Continuo Nacional, escala 1:1 000 000, Serie I. INEGI. Sistema de Topoformas.",
+      "paleta": "topoformas",
+      "fuente": "Conjunto de datos vectoriales fisiográficos. Continuo Nacional, escala 1:1 000 000, Serie I. Sistema de topoformas. INEGI.",
       "tabla_postgis": "fisiografia_topoformas"
     },
     {
