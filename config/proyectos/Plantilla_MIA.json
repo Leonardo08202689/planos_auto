@@ -811,15 +811,16 @@
         {
           "capa_local": "distancia_estacion",
           "tipo_geom": "linea",
-          "nombre": "Distancia a la estación operativa más cercana",
+          "nombre": "Distancia a la estación en operación más cercana",
           "color": "255,255,255,255",
           "ancho_linea": "0.6",
-          "campo_etiqueta": "\"km\" || ' km'"
+          "campo_etiqueta": "\"km\" || ' km'",
+          "color_borde": "40,40,40,255"
         },
         {
           "tipo_geom": "punto",
-          "nombre": "Estaciones climatológicas",
-          "campo_etiqueta": "\"clave\"",
+          "nombre": "ESTACIONES CLIMATOLÓGICAS",
+          "campo_etiqueta": "\"clave\" || ' ' || replace(title(lower(\"nombre\")), array(' De ', ' Del ', ' La ', ' Las ', ' Los ', ' Y ', ' El ', ' (Obs)', ' (Cfe)'), array(' de ', ' del ', ' la ', ' las ', ' los ', ' y ', ' el ', ' (OBS)', ' (CFE)'))",
           "color_borde": "0,0,0,255",
           "tamano": "4.5",
           "categorias": {
