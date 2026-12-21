@@ -739,8 +739,8 @@
       "nombre_capa": "Provincias",
       "titulo_capa": "SUBPROVINCIA FISIOGRÁFICA",
       "escala": 150000,
-      "campo_categoria": "nombre",
-      "campo_etiqueta": "nombre",
+      "campo_categoria": "subprovincia",
+      "campo_etiqueta": "subprovincia",
       "paleta": "geologia",
       "centrar_en": {
         "capa_qgis": "region_ecologica"
@@ -759,15 +759,18 @@
             "tipo_geom": "area",
             "nombre": "Provincia fisiográfica",
             "color": "0,0,0,0",
-            "color_borde": "120,60,160,255",
-            "ancho_borde": "1.2",
+            "color_borde": "200,100,0,255",
+            "ancho_borde": "1.4",
             "schema": "proyectos",
-            "tabla_postgis": "fisiografia_provincias"
+            "tabla_postgis": "fisiografia_provincias",
+            "filtro_extra": "clave <> 'H2O'"
           }
         ]
       },
       "fuente": "Conjunto de datos vectoriales Fisiográficos, Continuo Nacional, escala 1:1 000 000, Serie I. INEGI. Provincias y Subprovincias fisiográficas.",
-      "tabla_postgis": "fisiografia_subprovincias"
+      "tabla_postgis": "fisiografia_subprovincias",
+      "categoria_expresion": "replace(title(lower(\"nombre\")), array(' De ', ' Del ', ' La ', ' Las ', ' Los ', ' Y ', ' E ', ' El ', ' En '), array(' de ', ' del ', ' la ', ' las ', ' los ', ' y ', ' e ', ' el ', ' en '))",
+      "filtro_extra": "clave <> 'H2O'"
     },
     {
       "_grupo": "Figuras",

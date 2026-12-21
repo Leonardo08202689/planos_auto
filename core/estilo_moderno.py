@@ -896,9 +896,11 @@ def _estilo_leyenda(leyenda, opts, capas, titulo=None, tam=8.0, grande=False, co
     """'compacto' (< 1) reduce en proporción símbolos y separaciones, para
     leyendas con muchas entradas que no caben a tamaño normal. 'ancho_mm'
     reparte los nombres largos de las categorías según el ancho del panel."""
+    ancho_chars = None
     if ancho_mm:
         # ~0.18 mm por punto de letra y carácter; 14 mm para símbolo y márgenes
-        _reacomodar_categorias(capas, max(20, int((ancho_mm - 14) / (tam * 0.18))))
+        ancho_chars = max(20, int((ancho_mm - 14) / (tam * 0.18)))
+        _reacomodar_categorias(capas, ancho_chars)
     leyenda.setAutoUpdateModel(False)
     raiz = leyenda.model().rootGroup()
     raiz.clear()
@@ -907,7 +909,8 @@ def _estilo_leyenda(leyenda, opts, capas, titulo=None, tam=8.0, grande=False, co
     agrupadas = [c for c in capas if _grupo_leyenda(c)]
     grupos = {}
     for c in sueltas + agrupadas:
-        _rule_single(c, c.name().replace("[estilo] ", ""))
+        nombre = c.name().replace("[estilo] ", "")
+        _rule_single(c, textwrap.fill(nombre, ancho_chars) if ancho_chars else nombre)
         nombre_grupo = _grupo_leyenda(c)
         if nombre_grupo:
             if nombre_grupo not in grupos:
