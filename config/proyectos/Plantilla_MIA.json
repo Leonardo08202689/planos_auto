@@ -26,14 +26,6 @@
       "capas_postgis": [
         {
           "tipo_geom": "linea",
-          "nombre": "Curvas de nivel",
-          "color": "170,150,120,200",
-          "ancho_linea": "0.2",
-          "schema": "cartografia_base",
-          "tabla_postgis": "cnit50k_2026_curva_nivel_l"
-        },
-        {
-          "tipo_geom": "linea",
           "nombre": "Corrientes de agua",
           "grupo_leyenda": "CORRIENTES DE AGUA",
           "categorias": {
@@ -110,17 +102,20 @@
     },
     {
       "tipo": "capas_combinadas",
-      "nombre_plano": "PLANO. SISTEMA AMBIENTAL",
-      "nombre_capa": "Sistema_Ambiental",
+      "nombre_plano": "PLANO. REGIÓN ECOLÓGICA",
+      "nombre_capa": "Region_Ecologica",
       "centrar_en": {
         "capa_qgis": "region_ecologica"
       },
       "capas_postgis": [
         {
           "tipo_geom": "linea",
-          "nombre": "Curvas de nivel",
-          "color": "190,170,90,180",
-          "ancho_linea": "0.2",
+          "nombre": "Curvas de nivel (cada 50 m)",
+          "color": "255,215,0,255",
+          "color_borde": "70,45,0,220",
+          "ancho_linea": "0.5",
+          "filtro_extra": "CAST(elevacion AS integer) % 50 = 0",
+          "campo_etiqueta": "to_string(to_int(\"elevacion\")) || ' m'",
           "schema": "cartografia_base",
           "tabla_postgis": "cnit50k_2026_curva_nivel_l"
         },
@@ -174,13 +169,13 @@
         },
         {
           "capa_qgis": "region_ecologica",
-          "nombre": "Sistema Ambiental Regional",
+          "nombre": "Región Ecológica",
           "color": "0,0,0,0",
-          "color_borde": "10,70,230,255",
+          "color_borde": "220,0,160,255",
           "ancho_borde": "1.4"
         }
       ],
-      "fuente": "Delimitación del SAR del proyecto. Hidrografía y curvas de nivel: Conjunto nacional de información topográfica 1:50 000, 2026. INEGI."
+      "fuente": "Delimitación de la región ecológica del proyecto. Hidrografía y curvas de nivel: Conjunto nacional de información topográfica 1:50 000, 2026. INEGI."
     },
     {
       "tipo": "capas_combinadas",
@@ -196,20 +191,38 @@
           "nombre": "Área de influencia 750 m",
           "color": "0,0,0,0",
           "color_borde": "245,166,35,255",
-          "estilo_borde": "solid",
-          "ancho_borde": "0.8"
+          "estilo_borde": "dash",
+          "ancho_borde": "1.2"
         }
       ],
       "capas_postgis": [
         {
+          "nombre": "Localidades",
+          "color": "255,230,90,170",
+          "color_borde": "200,150,0,255",
+          "campo_etiqueta": "\"nom_geo\"",
+          "umbral_etiqueta": 0,
+          "schema": "cartografia_base",
+          "tabla_postgis": "cnit50k_2026_localidad_a"
+        },
+        {
+          "tipo_geom": "linea",
+          "nombre": "Carreteras",
+          "color": "232,35,27,255",
+          "color_borde": "90,0,0,255",
+          "ancho_linea": "1.0",
+          "schema": "cartografia_base",
+          "tabla_postgis": "cnit50k_2026_carretera_l"
+        },
+        {
           "capa_qgis": "region_ecologica",
-          "nombre": "Región Ecológica Regional",
+          "nombre": "Región Ecológica",
           "color": "0,0,0,0",
-          "color_borde": "10,70,230,255",
+          "color_borde": "220,0,160,255",
           "ancho_borde": "1.4"
         }
       ],
-      "fuente": "Área de influencia de 750 m y Región Ecológica del proyecto."
+      "fuente": "Área de influencia: radio de 750 m desde el centro del proyecto. Región ecológica: delimitación propia del proyecto. Localidades y carreteras: Conjunto nacional de información topográfica 1:50 000, 2026. INEGI."
     },
     {
       "centrar_en": {
@@ -219,9 +232,9 @@
         "capas": [
           {
             "capa_qgis": "region_ecologica",
-            "nombre": "Sistema Ambiental Regional",
+            "nombre": "Región Ecológica",
             "color": "0,0,0,0",
-            "color_borde": "10,70,230,255",
+            "color_borde": "220,0,160,255",
             "ancho_borde": "1.4",
             "tipo_geom": "area"
           }
@@ -245,9 +258,9 @@
         "capas": [
           {
             "capa_qgis": "region_ecologica",
-            "nombre": "Sistema Ambiental Regional",
+            "nombre": "Región Ecológica",
             "color": "0,0,0,0",
-            "color_borde": "10,70,230,255",
+            "color_borde": "220,0,160,255",
             "ancho_borde": "1.4",
             "tipo_geom": "area"
           }
@@ -258,8 +271,8 @@
       "titulo_capa": "SISTEMA DE TOPOFORMAS",
       "campo_categoria": "nombre",
       "campo_etiqueta": "nombre",
-      "paleta": "geologia",
-      "fuente": "Conjunto de datos vectoriales Fisiográficos, Continuo Nacional, escala 1:1 000 000, Serie I. INEGI. Sistema de Topoformas.",
+      "paleta": "topoformas",
+      "fuente": "Conjunto de datos vectoriales fisiográficos. Continuo Nacional, escala 1:1 000 000, Serie I. Sistema de topoformas. INEGI.",
       "tabla_postgis": "fisiografia_topoformas"
     },
     {
@@ -270,9 +283,9 @@
         "capas": [
           {
             "capa_qgis": "region_ecologica",
-            "nombre": "Sistema Ambiental Regional",
+            "nombre": "Región Ecológica",
             "color": "0,0,0,0",
-            "color_borde": "10,70,230,255",
+            "color_borde": "220,0,160,255",
             "ancho_borde": "1.4",
             "tipo_geom": "area"
           }
@@ -282,8 +295,12 @@
       "nombre_plano": "PLANO. TIPOS DE VEGETACIÓN",
       "nombre_capa": "Vegetacion",
       "titulo_capa": "USO DE SUELO Y VEGETACIÓN",
-      "campo_categoria": "descripcio",
-      "campo_etiqueta": "descripcio",
+      "campo_categoria": "categoria_usv",
+      "categoria_expresion": "\"cve_union\" || ' – ' || upper(left(\"descripcio\", 1)) || lower(substr(\"descripcio\", 2))",
+      "recortar_a": {
+        "capa_qgis": "region_ecologica"
+      },
+      "campo_etiqueta": "cve_union",
       "paleta": "vegetacion",
       "fuente": "Conjunto de datos vectoriales de Uso del Suelo y Vegetación. Escala 1:250 000. Serie VIII. INEGI."
     },
@@ -295,9 +312,9 @@
         "capas": [
           {
             "capa_qgis": "region_ecologica",
-            "nombre": "Sistema Ambiental Regional",
+            "nombre": "Región Ecológica",
             "color": "0,0,0,0",
-            "color_borde": "10,70,230,255",
+            "color_borde": "220,0,160,255",
             "ancho_borde": "1.4",
             "tipo_geom": "area"
           },
@@ -312,8 +329,24 @@
           {
             "tipo_geom": "linea",
             "nombre": "Corrientes de agua",
-            "color": "0,200,230,255",
-            "ancho_linea": "0.4",
+            "grupo_leyenda": "CORRIENTES DE AGUA",
+            "categorias": {
+              "campo": "condicion",
+              "valores": [
+                {
+                  "valor": "Perenne",
+                  "etiqueta": "Perenne",
+                  "color": "30,90,220,255",
+                  "ancho_linea": "0.6"
+                },
+                {
+                  "valor": "Intermitente",
+                  "etiqueta": "Intermitente",
+                  "color": "0,200,230,255",
+                  "ancho_linea": "0.4"
+                }
+              ]
+            },
             "schema": "cartografia_base",
             "tabla_postgis": "cnit50k_2026_corriente_ag_l"
           }
@@ -326,6 +359,7 @@
       "campo_categoria": "subcuenca",
       "campo_etiqueta": "subcuenca",
       "paleta": "agua",
+      "solo_contorno": true,
       "opacidad": 0.55,
       "fuente": "Subcuencas hidrográficas de México, 1:50 000. INEGI, 2010 (CONABIO). Corrientes y cuerpos de agua: topográfico 1:50 000, 2026. INEGI."
     },
@@ -337,9 +371,9 @@
         "capas": [
           {
             "capa_qgis": "region_ecologica",
-            "nombre": "Sistema Ambiental Regional",
+            "nombre": "Región Ecológica",
             "color": "0,0,0,0",
-            "color_borde": "10,70,230,255",
+            "color_borde": "220,0,160,255",
             "ancho_borde": "1.4",
             "tipo_geom": "area"
           }
@@ -350,10 +384,11 @@
       "nombre_capa": "Geologia",
       "titulo_capa": "GEOLOGÍA",
       "key": "id",
-      "campo_categoria": "tipo_roca",
-      "campo_etiqueta": "tipo_roca",
+      "campo_categoria": "categoria_geo",
+      "categoria_expresion": "CASE WHEN \"clave_sgm\" = 'H2O' OR \"litologia\" = 'No aplicable' THEN coalesce(\"clave_sgm\", '') || ' – Cuerpo de agua' ELSE \"clave_sgm\" || ' – ' || \"litologia\" || CASE WHEN \"edinicio\" IS NULL OR \"edinicio\" = 'No aplicable' THEN '' WHEN \"edfinal\" IS NULL OR \"edfinal\" IN ('No aplicable', \"edinicio\") THEN ' (' || \"edinicio\" || ')' ELSE ' (' || \"edinicio\" || '–' || \"edfinal\" || ')' END END",
+      "campo_etiqueta": "clave_sgm",
       "paleta": "geologia",
-      "fuente": "Servicio Geológico Mexicano (SGM), Continuo Nacional de Geología, escala 1:250,000."
+      "fuente": "Servicio Geológico Mexicano (SGM), Continuo Nacional de Geología, escala 1:250 000."
     },
     {
       "centrar_en": {
@@ -363,9 +398,9 @@
         "capas": [
           {
             "capa_qgis": "region_ecologica",
-            "nombre": "Sistema Ambiental Regional",
+            "nombre": "Región Ecológica",
             "color": "0,0,0,0",
-            "color_borde": "10,70,230,255",
+            "color_borde": "220,0,160,255",
             "ancho_borde": "1.4",
             "tipo_geom": "area"
           }
@@ -376,70 +411,146 @@
       "nombre_capa": "Clima",
       "titulo_capa": "TIPO DE CLIMA",
       "key": "id",
-      "campo_categoria": "etiqueta_clima",
-      "campo_etiqueta": "etiqueta_clima",
+      "campo_categoria": "categoria_clima",
+      "categoria_expresion": "\"form_clim\" || ' – ' || \"grupo\" || ' ' || lower(\"tipo\") || CASE WHEN \"subtipo\" IS NULL OR \"subtipo\" IN ('', 'No aplicable') THEN '' ELSE ', ' || lower(\"subtipo\") END",
+      "campo_etiqueta": "form_clim",
       "paleta": "clima",
       "fuente": "Climas 1902-2011, resolución 250 m. INEGI, 2020."
     },
     {
-      "tipo": "capas_combinadas",
-      "nombre_plano": "PLANO. ÁREAS NATURALES PROTEGIDAS",
-      "nombre_capa": "ANP",
-      "escala": 100000,
-      "capas_postgis": [
-        {
-          "tabla_postgis": "aica_nacional",
-          "nombre": "AICA",
-          "grupo_leyenda": "AICA",
-          "color": "255,250,190,150",
-          "color_borde": "200,190,90,255",
-          "campo_etiqueta": "nombre"
-        },
-        {
-          "tabla_postgis": "regiones_hidrologicas_prioritarias",
-          "nombre": "RHP",
-          "grupo_leyenda": "RHP",
-          "color": "40,170,140,90",
-          "color_borde": "20,120,100,255",
-          "patron": "f_diagonal",
-          "campo_etiqueta": "nombre"
-        },
-        {
-          "tabla_postgis": "regiones_terrestres_prioritarias",
-          "nombre": "RTP",
-          "grupo_leyenda": "RTP",
-          "color": "245,166,35,110",
-          "color_borde": "190,110,0,255",
-          "patron": "b_diagonal",
-          "campo_etiqueta": "nombre"
-        },
-        {
-          "tabla_postgis": "anp_estatales",
-          "nombre": "ANP Estatales",
-          "grupo_leyenda": "ANP ESTATAL",
-          "color": "240,220,0,130",
-          "color_borde": "60,60,0,255",
-          "patron": "f_diagonal",
-          "campo_etiqueta": "nombre"
-        },
-        {
-          "tabla_postgis": "anp_federales",
-          "nombre": "ANP Federales",
-          "grupo_leyenda": "ANP FEDERAL",
-          "color": "120,180,240,110",
-          "color_borde": "30,90,180,255",
-          "patron": "b_diagonal",
-          "campo_etiqueta": "nombre"
-        },
-        {
-          "capa_qgis": "region_ecologica",
-          "nombre": "Sistema Ambiental Regional",
-          "color": "0,0,0,0",
-          "color_borde": "10,70,230,255",
-          "ancho_borde": "1.4"
-        }
-      ],
-      "fuente": "CONANP (ANP federales), ANP estatales, CONABIO (RTP, RHP, AICA)."
+      "_grupo": "Figuras de áreas de conservación (una por tipo, a nivel estatal, como en la LAI)",
+      "tabla_postgis": "anp_federales",
+      "nombre_plano": "FIGURA. UBICACIÓN DEL PROYECTO RESPECTO A ÁREAS NATURALES PROTEGIDAS FEDERALES",
+      "nombre_capa": "ANP_Federales",
+      "titulo_capa": "ANP federales en el estado",
+      "escala": 4000000,
+      "campo_categoria": "num_anp",
+      "campo_legenda_extra": "nombre",
+      "campo_etiqueta": "num_anp",
+      "paleta": "conservacion",
+      "marcador": "punto",
+      "sin_bbox_filter": true,
+      "sin_basemap": true,
+      "leyenda_centrada": true,
+      "centrar_en": {
+        "schema": "cartografia_base",
+        "tabla_postgis": "mexico_estados",
+        "filtro_extra": "cve_ent = '{cve_ent}'"
+      },
+      "layout_nombre": "Plantilla_Figurasv2",
+      "ids_override": {
+        "mapa": "Mapa 1"
+      },
+      "fuente": "Áreas naturales protegidas federales. CONANP.",
+      "zoom_resaltado": true,
+      "leyenda_otras": "Otras ANP federales"
+    },
+    {
+      "tabla_postgis": "anp_estatales",
+      "nombre_plano": "FIGURA. UBICACIÓN DEL PROYECTO RESPECTO A ÁREAS NATURALES PROTEGIDAS ESTATALES",
+      "nombre_capa": "ANP_Estatales",
+      "titulo_capa": "ANP estatales en el estado",
+      "escala": 4000000,
+      "campo_categoria": "nombre",
+      "campo_etiqueta": "nombre",
+      "numerar_leyenda": true,
+      "paleta": "conservacion",
+      "marcador": "punto",
+      "sin_bbox_filter": true,
+      "sin_basemap": true,
+      "leyenda_centrada": true,
+      "centrar_en": {
+        "schema": "cartografia_base",
+        "tabla_postgis": "mexico_estados",
+        "filtro_extra": "cve_ent = '{cve_ent}'"
+      },
+      "layout_nombre": "Plantilla_Figurasv2",
+      "ids_override": {
+        "mapa": "Mapa 1"
+      },
+      "fuente": "Áreas naturales protegidas estatales. Gobierno del estado.",
+      "zoom_resaltado": true,
+      "leyenda_otras": "Otras ANP estatales"
+    },
+    {
+      "tabla_postgis": "regiones_terrestres_prioritarias",
+      "nombre_plano": "FIGURA. UBICACIÓN DEL PROYECTO RESPECTO A REGIONES TERRESTRES PRIORITARIAS",
+      "nombre_capa": "RTP",
+      "titulo_capa": "Regiones terrestres prioritarias en el estado",
+      "escala": 4000000,
+      "campo_categoria": "clave",
+      "campo_legenda_extra": "nombre",
+      "campo_etiqueta": "clave",
+      "paleta": "conservacion",
+      "marcador": "punto",
+      "sin_bbox_filter": true,
+      "sin_basemap": true,
+      "leyenda_centrada": true,
+      "centrar_en": {
+        "schema": "cartografia_base",
+        "tabla_postgis": "mexico_estados",
+        "filtro_extra": "cve_ent = '{cve_ent}'"
+      },
+      "layout_nombre": "Plantilla_Figurasv2",
+      "ids_override": {
+        "mapa": "Mapa 1"
+      },
+      "fuente": "Regiones terrestres prioritarias de México. CONABIO.",
+      "zoom_resaltado": true,
+      "leyenda_otras": "Otras regiones terrestres prioritarias"
+    },
+    {
+      "tabla_postgis": "regiones_hidrologicas_prioritarias",
+      "nombre_plano": "FIGURA. UBICACIÓN DEL PROYECTO RESPECTO A REGIONES HIDROLÓGICAS PRIORITARIAS",
+      "nombre_capa": "RHP",
+      "titulo_capa": "Regiones hidrológicas prioritarias en el estado",
+      "escala": 4000000,
+      "campo_categoria": "rhpri4mgw_",
+      "campo_legenda_extra": "nombre",
+      "campo_etiqueta": "rhpri4mgw_",
+      "paleta": "conservacion",
+      "marcador": "punto",
+      "sin_bbox_filter": true,
+      "sin_basemap": true,
+      "leyenda_centrada": true,
+      "centrar_en": {
+        "schema": "cartografia_base",
+        "tabla_postgis": "mexico_estados",
+        "filtro_extra": "cve_ent = '{cve_ent}'"
+      },
+      "layout_nombre": "Plantilla_Figurasv2",
+      "ids_override": {
+        "mapa": "Mapa 1"
+      },
+      "fuente": "Regiones hidrológicas prioritarias de México. CONABIO.",
+      "zoom_resaltado": true,
+      "leyenda_otras": "Otras regiones hidrológicas prioritarias"
+    },
+    {
+      "tabla_postgis": "aica_nacional",
+      "nombre_plano": "FIGURA. UBICACIÓN DE LA AICA MÁS PRÓXIMA AL PROYECTO",
+      "nombre_capa": "AICA",
+      "titulo_capa": "AICA en el estado",
+      "escala": 4000000,
+      "campo_categoria": "nombre",
+      "campo_etiqueta": "auto",
+      "paleta": "conservacion",
+      "marcador": "punto",
+      "sin_bbox_filter": true,
+      "sin_basemap": true,
+      "leyenda_centrada": true,
+      "centrar_en": {
+        "schema": "cartografia_base",
+        "tabla_postgis": "mexico_estados",
+        "filtro_extra": "cve_ent = '{cve_ent}'"
+      },
+      "layout_nombre": "Plantilla_Figurasv2",
+      "ids_override": {
+        "mapa": "Mapa 1"
+      },
+      "fuente": "Áreas de importancia para la conservación de las aves. CONABIO.",
+      "zoom_resaltado": true,
+      "leyenda_otras": "Otras AICA"
     },
     {
       "tipo": "capas_combinadas",
@@ -457,7 +568,106 @@
           "estilo_borde": "solid"
         }
       ],
-      "fuente": "Radio de 500 m a partir del centro del proyecto."
+      "fuente": "Radio de 500 m a partir del centro del proyecto. Vialidades, hidrografía y localidades: Conjunto nacional de información topográfica escala 1:50 000, 2026. INEGI.",
+      "capas_postgis": [
+        {
+          "nombre": "Cuerpos de agua",
+          "grupo_leyenda": "CUERPOS DE AGUA",
+          "categorias": {
+            "campo": "condicion",
+            "valores": [
+              {
+                "valor": "Perenne",
+                "etiqueta": "Perenne",
+                "color": "120,190,235,200",
+                "color_borde": "40,110,200,255"
+              },
+              {
+                "valor": "Intermitente",
+                "etiqueta": "Intermitente",
+                "color": "120,190,235,60",
+                "color_borde": "40,110,200,255",
+                "patron": "f_diagonal"
+              }
+            ]
+          },
+          "schema": "cartografia_base",
+          "tabla_postgis": "cnit50k_2026_cuerpo_agua_a"
+        },
+        {
+          "tipo_geom": "linea",
+          "nombre": "Corrientes de agua",
+          "grupo_leyenda": "CORRIENTES DE AGUA",
+          "categorias": {
+            "campo": "condicion",
+            "valores": [
+              {
+                "valor": "Perenne",
+                "etiqueta": "Perenne",
+                "color": "30,90,220,255",
+                "ancho_linea": "0.6"
+              },
+              {
+                "valor": "Intermitente",
+                "etiqueta": "Intermitente",
+                "color": "0,200,230,255",
+                "ancho_linea": "0.4"
+              }
+            ]
+          },
+          "schema": "cartografia_base",
+          "tabla_postgis": "cnit50k_2026_corriente_ag_l"
+        },
+        {
+          "nombre": "Localidades",
+          "color": "255,230,90,170",
+          "color_borde": "200,150,0,255",
+          "campo_etiqueta": "\"nom_geo\"",
+          "umbral_etiqueta": 0,
+          "schema": "cartografia_base",
+          "tabla_postgis": "cnit50k_2026_localidad_a"
+        },
+        {
+          "tipo_geom": "linea",
+          "nombre": "Caminos",
+          "grupo_leyenda": "VIALIDADES",
+          "categorias": {
+            "campo": "tipo",
+            "valores": [
+              {
+                "valor": "Terracería",
+                "etiqueta": "Terracería",
+                "color": "200,120,40,255",
+                "ancho_linea": "0.6"
+              },
+              {
+                "valor": "Brecha",
+                "etiqueta": "Brecha",
+                "color": "170,110,60,255",
+                "ancho_linea": "0.4"
+              },
+              {
+                "valor": "Vereda",
+                "etiqueta": "Vereda",
+                "color": "150,120,90,255",
+                "ancho_linea": "0.3"
+              }
+            ]
+          },
+          "schema": "cartografia_base",
+          "tabla_postgis": "cnit50k_2026_camino_l"
+        },
+        {
+          "tipo_geom": "linea",
+          "nombre": "Carreteras",
+          "grupo_leyenda": "VIALIDADES",
+          "color": "232,35,27,255",
+          "color_borde": "90,0,0,255",
+          "ancho_linea": "1.2",
+          "schema": "cartografia_base",
+          "tabla_postgis": "cnit50k_2026_carretera_l"
+        }
+      ]
     },
     {
       "tipo": "vertices",
@@ -465,7 +675,8 @@
       "nombre_capa": "Vertices_Proyecto",
       "marcador": "poligono",
       "opacidad": 1.0,
-      "fuente": "Vértices del Área designada para Generadores y Tanques."
+      "fuente": "Vértices del Área designada para Generadores y Tanques.",
+      "titulo_capa": "Vértices del proyecto"
     },
     {
       "tipo": "capas_combinadas",
@@ -477,35 +688,35 @@
       "capas_postgis": [
         {
           "capa_qgis": "region_ecologica",
-          "nombre": "Sistema Ambiental Regional",
+          "nombre": "Región Ecológica",
           "color": "0,0,0,0",
-          "color_borde": "10,70,230,255",
+          "color_borde": "220,0,160,255",
           "ancho_borde": "1.4"
         },
         {
           "tipo_geom": "punto",
-          "nombre": "Localidades (Censo 2020)",
+          "nombre": "LOCALIDADES (CENSO 2020)",
           "campo_etiqueta": "\"nom_loc\"",
           "color_borde": "0,0,0,255",
-          "tamano": "2.6",
+          "tamano": "3.2",
           "categorias": {
             "campo": "categoria",
             "valores": [
               {
                 "valor": "Predominantemente indigena",
-                "etiqueta": "Predominantemente indígena (≥ 40 %)",
+                "etiqueta": "Predominantemente indígena (≥ 40 %)",
                 "forma": "circle",
                 "color": "165,0,38,255"
               },
               {
                 "valor": "Presencia indigena significativa",
-                "etiqueta": "Presencia indígena significativa (10–40 %)",
+                "etiqueta": "Presencia indígena significativa (10–40 %)",
                 "forma": "circle",
                 "color": "244,109,67,255"
               },
               {
                 "valor": "Presencia indigena dispersa",
-                "etiqueta": "Presencia indígena dispersa (< 10 %)",
+                "etiqueta": "Presencia indígena dispersa (< 10 %)",
                 "forma": "circle",
                 "color": "254,224,139,255"
               },
@@ -533,8 +744,8 @@
       "nombre_capa": "Provincias",
       "titulo_capa": "SUBPROVINCIA FISIOGRÁFICA",
       "escala": 150000,
-      "campo_categoria": "nombre",
-      "campo_etiqueta": "nombre",
+      "campo_categoria": "subprovincia",
+      "campo_etiqueta": "subprovincia",
       "paleta": "geologia",
       "centrar_en": {
         "capa_qgis": "region_ecologica"
@@ -543,9 +754,9 @@
         "capas": [
           {
             "capa_qgis": "region_ecologica",
-            "nombre": "Sistema Ambiental Regional",
+            "nombre": "Región Ecológica",
             "color": "0,0,0,0",
-            "color_borde": "10,70,230,255",
+            "color_borde": "220,0,160,255",
             "ancho_borde": "1.4",
             "tipo_geom": "area"
           },
@@ -553,15 +764,18 @@
             "tipo_geom": "area",
             "nombre": "Provincia fisiográfica",
             "color": "0,0,0,0",
-            "color_borde": "120,60,160,255",
-            "ancho_borde": "1.2",
+            "color_borde": "200,100,0,255",
+            "ancho_borde": "1.4",
             "schema": "proyectos",
-            "tabla_postgis": "fisiografia_provincias"
+            "tabla_postgis": "fisiografia_provincias",
+            "filtro_extra": "clave <> 'H2O'"
           }
         ]
       },
       "fuente": "Conjunto de datos vectoriales Fisiográficos, Continuo Nacional, escala 1:1 000 000, Serie I. INEGI. Provincias y Subprovincias fisiográficas.",
-      "tabla_postgis": "fisiografia_subprovincias"
+      "tabla_postgis": "fisiografia_subprovincias",
+      "categoria_expresion": "replace(title(lower(\"nombre\")), array(' De ', ' Del ', ' La ', ' Las ', ' Los ', ' Y ', ' E ', ' El ', ' En '), array(' de ', ' del ', ' la ', ' las ', ' los ', ' y ', ' e ', ' el ', ' en '))",
+      "filtro_extra": "clave <> 'H2O'"
     },
     {
       "_grupo": "Figuras",
@@ -579,7 +793,10 @@
         "mapa": "Mapa 1"
       },
       "fuente": "CONAGUA, SIGA. Disponibilidad de agua en acuíferos, actualización 09/11/2023 (DOF).",
-      "tabla_postgis": "acuiferos_conagua_2023"
+      "tabla_postgis": "acuiferos_conagua_2023",
+      "leyenda_otras": "Otros acuíferos",
+      "prefijo_resaltado": "'Acuífero ' || \"clv_acui\"",
+      "detalle_resaltado": "'Disponibilidad media anual de agua subterránea: ' || CASE WHEN \"dma_positi\" > 0 THEN to_string(round(\"dma_positi\", 2)) || ' hm³/año' || '\\n' || '(volumen disponible para nuevas concesiones; DOF 2023)' ELSE '−' || to_string(round(abs(\"dma_negati\"), 2)) || ' hm³/año' || '\\n' || '(sin volumen disponible para nuevas concesiones; DOF 2023)' END"
     },
     {
       "tipo": "capas_combinadas",
@@ -594,15 +811,16 @@
         {
           "capa_local": "distancia_estacion",
           "tipo_geom": "linea",
-          "nombre": "Distancia a la estación operativa más cercana",
+          "nombre": "Distancia a la estación en operación más cercana",
           "color": "255,255,255,255",
           "ancho_linea": "0.6",
-          "campo_etiqueta": "\"km\" || ' km'"
+          "campo_etiqueta": "\"km\" || ' km'",
+          "color_borde": "40,40,40,255"
         },
         {
           "tipo_geom": "punto",
-          "nombre": "Estaciones climatológicas",
-          "campo_etiqueta": "\"clave\"",
+          "nombre": "ESTACIONES CLIMATOLÓGICAS",
+          "campo_etiqueta": "\"clave\" || ' ' || replace(title(lower(\"nombre\")), array(' De ', ' Del ', ' La ', ' Las ', ' Los ', ' Y ', ' El ', ' (Obs)', ' (Cfe)'), array(' de ', ' del ', ' la ', ' las ', ' los ', ' y ', ' el ', ' (OBS)', ' (CFE)'))",
           "color_borde": "0,0,0,255",
           "tamano": "4.5",
           "categorias": {
@@ -643,7 +861,10 @@
       "ids_override": {
         "mapa": "Mapa 1"
       },
-      "fuente": "Modelo de Ordenamiento Ecológico General del Territorio (MOEGT), SEMARNAT."
+      "fuente": "Modelo de Ordenamiento Ecológico General del Territorio (MOEGT), SEMARNAT.",
+      "leyenda_otras": "Otras unidades ambientales biofísicas",
+      "prefijo_resaltado": "'UAB ' || to_string(to_int(\"uab\"))",
+      "detalle_resaltado": "'Política ambiental: ' || replace(lower(\"politica\"), array('restauracion', 'proteccion', 'preservacion', 'conservacion', 'mineria', 'energia', 'pesca', 'turistico'), array('restauración', 'protección', 'preservación', 'conservación', 'minería', 'energía', 'pesca', 'turístico')) || '\\n' || 'Rector del desarrollo: ' || replace(lower(\"rector\"), array('restauracion', 'proteccion', 'preservacion', 'conservacion', 'mineria', 'energia', 'pesca', 'turistico'), array('restauración', 'protección', 'preservación', 'conservación', 'minería', 'energía', 'pesca', 'turístico'))"
     },
     {
       "tipo": "capas_combinadas",

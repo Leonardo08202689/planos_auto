@@ -29,6 +29,7 @@ el estilo de la plantilla: este módulo nunca debe tumbar una corrida.
 
 import math
 import re
+import textwrap
 import traceback
 
 from qgis.PyQt.QtCore import QPointF, QSizeF, Qt
@@ -39,6 +40,8 @@ from qgis.core import (
     QgsCoordinateReferenceSystem,
     QgsCoordinateTransform,
     QgsDistanceArea,
+    QgsExpression,
+    QgsExpressionContext,
     QgsFeature,
     QgsFillSymbol,
     QgsGeometry,
@@ -62,6 +65,7 @@ from qgis.core import (
     QgsPalLayerSettings,
     QgsFeatureRequest,
     QgsProperty,
+    QgsSimpleFillSymbolLayer,
     QgsSimpleLineSymbolLayer,
     QgsRectangle,
     QgsRuleBasedLabeling,
@@ -76,6 +80,8 @@ from qgis.core import (
     QgsWkbTypes,
 )
 
+from .utils import escala_redonda_arriba
+
 MM = QgsUnitTypes.LayoutMillimeters
 
 DEFAULTS = {
@@ -86,6 +92,9 @@ DEFAULTS = {
     "opacidad_tematica": 0.5,
     # Escala a partir de la cual una figura se trata como "estatal".
     "escala_figura_estatal": 500000,
+    # Si el polígono del proyecto mide menos que esto en el papel (mm), se
+    # marca con la estrella del centroide: a esa escala el polígono no se ve.
+    "proyecto_min_mm": 5,
 }
 
 _NICE_KM = [0.01, 0.02, 0.05, 0.1, 0.2, 0.25, 0.5, 1, 2, 2.5, 5, 10, 20, 25, 50, 100, 200]
@@ -130,6 +139,13 @@ def _km_unit():
         return Qgis.DistanceUnit.Kilometers
     except AttributeError:  # QGIS < 3.30
         return QgsUnitTypes.DistanceKilometers
+
+
+def _m_unit():
+    try:
+        return Qgis.DistanceUnit.Meters
+    except AttributeError:  # QGIS < 3.30
+        return QgsUnitTypes.DistanceMeters
 
 
 def _prop(nombre):
@@ -250,6 +266,12 @@ def _rule_single(capa, etiqueta):
     capa.setRenderer(QgsRuleBasedRenderer(raiz))
 
 
+def _paso_redondo(objetivo):
+    """1, 2 o 5 × 10^n más cercano a 'objetivo'."""
+    mag = 10 ** math.floor(math.log10(objetivo))
+    return min((n * mag for n in (1, 2, 5, 10)), key=lambda v: abs(math.log(v / objetivo)))
+
+
 def _escala_km(escala, mm_por_segmento=12.5):
     objetivo = escala * mm_por_segmento / 1e6
     return min(_NICE_KM, key=lambda v: abs(math.log(v / objetivo)))
@@ -327,6 +349,21 @@ def _estrella_proyecto(project, ctx):
     return _capa_cacheada(project, "[estilo] Punto del proyecto", fabrica)
 
 
+def _poligono_diminuto(map_item, ctx, project, min_mm) -> bool:
+    """¿El polígono del proyecto mide menos de 'min_mm' en el papel?"""
+    g = ctx.get("geom_poligono")
+    if g is None:
+        return False
+    try:
+        tr = QgsCoordinateTransform(ctx["crs_origen"], map_item.crs(), project)
+        bb = tr.transformBoundingBox(QgsGeometry(g).boundingBox())
+    except Exception:
+        return False
+    # Unidades del mapa por mm de papel
+    por_mm = map_item.extent().width() / map_item.sizeWithUnits().width()
+    return max(bb.width(), bb.height()) / por_mm < min_mm
+
+
 def _estado(project, ctx):
     """(máscara fuera del estado, contorno del estado) a partir de la capa de
     referencia del estado que ya cargaron los mapitas."""
@@ -348,7 +385,7 @@ def _estado(project, ctx):
         c.setRenderer(QgsSingleSymbolRenderer(QgsFillSymbol.createSimple({
             "color": "0,0,0,0", "outline_color": "40,40,40,255", "outline_width": "0.6",
         })))
-        _rule_single(c, f"Límite estatal de {nombre.title()}")
+        _rule_single(c, f"Límite estatal de {_titulo_es(nombre)}")
         return c
 
     return (_capa_cacheada(project, "[estilo] Máscara fuera del estado", mascara),
@@ -362,8 +399,12 @@ _ETIQUETA_AGUA = {
     "ríos (cuerpo ancho)": "Ríos (cauce ancho)",
 }
 # Colores para unidades que se dibujan solo con contorno (subcuencas, etc.)
-_PALETA_CONTORNO = ["8,81,156", "0,109,44", "122,1,119", "153,52,4",
-                    "37,37,37", "0,90,50", "84,39,143", "140,45,4"]
+# Contrastan con el satélite (verdes y cafés) y no se confunden con el
+# magenta de la región ni con el azul/cian de la hidrografía.
+# (sin negro: el punteado negro/blanco se lee como vía de ferrocarril)
+# Tonos muy distintos entre sí (también como relleno translúcido)
+_PALETA_CONTORNO = ["230,110,0", "110,70,200", "0,140,120", "200,160,0",
+                    "170,20,20", "60,120,200", "120,60,20", "80,80,80"]
 
 
 def _estilo_agua(capa):
@@ -393,18 +434,23 @@ def _unidades_contorno(capa, campo, cfg_capa, opts):
         return False
     raiz = QgsRuleBasedRenderer.Rule(None)
     casos = []
-    for i, v in enumerate(valores):
-        if v in (None, ""):
-            continue
+    for i, v in enumerate(v for v in valores if v not in (None, "")):
         color = _PALETA_CONTORNO[i % len(_PALETA_CONTORNO)]
         v_sql = str(v).replace("'", "''")
-        raiz.appendChild(QgsRuleBasedRenderer.Rule(QgsFillSymbol.createSimple({
-            "color": color + ",55", "outline_color": color + ",255",
-            "outline_width": "0.8", "outline_style": "dash",
-        }), 0, 0, f"\"{campo}\" = '{v_sql}'", str(v)))
+        # Halo blanco continuo debajo y el punteado de color encima: el límite
+        # se ve sobre cualquier fondo de satélite.
+        simbolo = QgsFillSymbol.createSimple({
+            "color": color + ",75", "outline_color": "255,255,255,230",
+            "outline_width": "2.4", "outline_style": "solid",
+        })
+        r, g, b = (int(x) for x in color.split(","))
+        simbolo.appendSymbolLayer(QgsSimpleFillSymbolLayer(
+            QColor(0, 0, 0, 0), Qt.NoBrush, QColor(r, g, b), Qt.DashLine, 1.3))
+        raiz.appendChild(QgsRuleBasedRenderer.Rule(
+            simbolo, 0, 0, f"\"{campo}\" = '{v_sql}'", str(v)))
         casos.append(f"WHEN \"{campo}\" = '{v_sql}' THEN '{color}'")
     capa.setRenderer(QgsRuleBasedRenderer(raiz))
-    capa.setOpacity(float(opts["opacidad_tematica"]) + 0.05)
+    capa.setOpacity(1.0)  # el relleno ya es translúcido (alfa 75); el contorno debe verse
 
     prefijo = cfg_capa.get("prefijo_etiqueta")
     if prefijo is None:
@@ -459,9 +505,12 @@ def _etiquetas_halo(capa, opts, tam=8.0):
     capa.triggerRepaint()
 
 
-def _resaltar_unidad(capa, campo, ctx, opts, color, otras, log):
+def _resaltar_unidad(capa, campo, ctx, opts, color, otras, log, prefijo=None, detalle=None):
     """Regla 1: la unidad que contiene al proyecto o la más cercana (con su
-    distancia); regla 2: las demás, solo contorno punteado."""
+    distancia); regla 2: las demás, solo contorno punteado. 'prefijo' y
+    'detalle' son expresiones QGIS evaluadas sobre esa unidad que se agregan
+    antes y después del nombre en la simbología (p. ej. clave y disponibilidad
+    de un acuífero)."""
     if not campo or campo not in capa.fields().names():
         return None
     centro = QgsGeometry(ctx["geom_poligono"]).centroid()
@@ -476,25 +525,42 @@ def _resaltar_unidad(capa, campo, ctx, opts, color, otras, log):
         if g is None or g.isEmpty():
             continue
         if g.contains(centro):
-            mejor = (f[campo], 0.0)
+            mejor = (f[campo], 0.0, QgsGeometry(g), QgsFeature(f))
             break
         cerca = g.nearestPoint(centro)
         d = da.measureLine(centro.asPoint(), cerca.asPoint()) / 1000.0
         if mejor is None or d < mejor[1]:
-            mejor = (f[campo], d)
+            mejor = (f[campo], d, QgsGeometry(g), QgsFeature(f))
     if mejor is None:
         return None
-    valor, dist = mejor
+    valor, dist, geom, feat = mejor
+    ctx["geom_resaltada"] = (geom, capa.crs())
     nombre = str(valor)
     if nombre.isupper():
         nombre = _titulo_es(nombre)
     etiqueta = (f"{nombre} (contiene al proyecto)" if dist == 0
                 else f"{nombre} (a ≈{dist:.0f} km del proyecto)")
+    ec = QgsExpressionContext()
+    ec.setFeature(feat)
+    ec.setFields(capa.fields())
+    for expr, antes in ((prefijo, True), (detalle, False)):
+        if not expr:
+            continue
+        texto = QgsExpression(expr).evaluate(ec)
+        if texto not in (None, ""):
+            etiqueta = f"{texto} {etiqueta}" if antes else f"{etiqueta}\n{str(texto)[:1].upper()}{str(texto)[1:]}"
     raiz = QgsRuleBasedRenderer.Rule(None)
     valor_sql = str(valor).replace("'", "''")
-    raiz.appendChild(QgsRuleBasedRenderer.Rule(QgsFillSymbol.createSimple({
-        "color": color + ",150", "outline_color": color + ",255", "outline_width": "0.5",
-    }), 0, 0, f"\"{campo}\" = '{valor_sql}'", etiqueta))
+    # Relleno + contorno grueso con halo blanco (unidades chicas o delgadas:
+    # ver "zoom_resaltado" para acercar el mapa a ellas).
+    r, g, b = (int(x) for x in color.split(","))
+    resaltado = QgsFillSymbol.createSimple({
+        "color": color + ",170", "outline_color": "255,255,255,230", "outline_width": "1.6",
+    })
+    resaltado.appendSymbolLayer(QgsSimpleFillSymbolLayer(
+        QColor(0, 0, 0, 0), Qt.NoBrush, QColor(r, g, b), Qt.SolidLine, 0.8))
+    raiz.appendChild(QgsRuleBasedRenderer.Rule(
+        resaltado, 0, 0, f"\"{campo}\" = '{valor_sql}'", etiqueta))
     raiz.appendChild(QgsRuleBasedRenderer.Rule(QgsFillSymbol.createSimple({
         "color": "255,255,255,0", "outline_color": "60,60,60,255",
         "outline_width": "0.3", "outline_style": "dash",
@@ -507,7 +573,12 @@ def _resaltar_unidad(capa, campo, ctx, opts, color, otras, log):
     ls.isExpression = True
     ls.fieldName = f'wordwrap("{campo}", 24)'
     ls.setFormat(_fmt(opts, 6.5, True, "#2b2b2b", halo=True))
-    ls.placement = _placement_horizontal()
+    # A un lado del centroide: encima taparía las unidades chicas (un parque urbano)
+    try:
+        ls.placement = Qgis.LabelPlacement.AroundPoint
+    except AttributeError:
+        ls.placement = QgsPalLayerSettings.AroundPoint
+    ls.dist = 1.5
     ls.multilineAlign = _multilinea_centro()
     dd = ls.dataDefinedProperties()
     dd.setProperty(_prop("Show"), QgsProperty.fromExpression(
@@ -562,6 +633,26 @@ def _encuadrar_estado(map_item, contorno, project, margen=0.04):
         return
     e.grow(max(e.width(), e.height()) * margen)
     map_item.zoomToExtent(e)
+
+
+def _zoom_resaltado(map_item, ctx, project, margen=0.25, min_m=20000):
+    """Acerca el mapa al proyecto y a la unidad resaltada (en vez de todo el
+    estado), con escala redonda. Devuelve True si cambió el encuadre."""
+    geom, crs = ctx["geom_resaltada"]
+    try:
+        e = QgsCoordinateTransform(crs, map_item.crs(), project).transformBoundingBox(
+            geom.boundingBox())
+        p = QgsCoordinateTransform(ctx["crs_origen"], map_item.crs(), project).transform(
+            QgsGeometry(ctx["geom_poligono"]).centroid().asPoint())
+    except Exception:
+        return False
+    e.combineExtentWith(p.x(), p.y())
+    lado = max(e.width(), e.height(), min_m) * (1 + margen)
+    c = e.center()
+    map_item.zoomToExtent(QgsRectangle(c.x() - lado / 2, c.y() - lado / 2,
+                                       c.x() + lado / 2, c.y() + lado / 2))
+    map_item.setScale(escala_redonda_arriba(map_item.scale()))
+    return True
 
 
 def _unificar_fuente(labeling, familia):
@@ -667,7 +758,7 @@ def _estilizar_mapa(comp, map_item, cfg_capa, opts, ctx, log):
                 # sustituye el contorno + máscara del estilo.
                 referencia_estado.append(c)
             _etiquetas_halo(c, opts)
-        elif _AGUA.search(c.name()):
+        elif _AGUA.search(c.name()) and not (c.renderer() and c.renderer().type() == "categorizedSymbol"):
             _estilo_agua(c)
         else:
             _etiquetas_halo(c, opts, 7.5)
@@ -678,14 +769,12 @@ def _estilizar_mapa(comp, map_item, cfg_capa, opts, ctx, log):
         # Las unidades ya se etiquetan solas: los centroides duplicarían el nombre
         capas = [c for c in capas if not c.name().startswith("centroides_")]
 
-    # 3. Marcador del proyecto
+    # 3. Marcador del proyecto: estrella si el polígono no se alcanza a ver
+    estrella = estatal or _poligono_diminuto(map_item, ctx, project, float(opts["proyecto_min_mm"]))
     nuevo = []
     for c in capas:
-        if c is poli:
-            nuevo.append(_estrella_proyecto(project, ctx) if estatal else _poligono_proyecto(project, ctx))
-        elif c is punto:
-            # En planos de detalle el polígono se ve; la estrella solo en estatales
-            nuevo.append(_estrella_proyecto(project, ctx) if estatal
+        if c is poli or c is punto:
+            nuevo.append(_estrella_proyecto(project, ctx) if estrella
                          else _poligono_proyecto(project, ctx))
         else:
             nuevo.append(c)
@@ -718,10 +807,18 @@ def _estilizar_mapa(comp, map_item, cfg_capa, opts, ctx, log):
                     campo = cfg_capa.get("campo_categoria")
             info["resaltado"] = _resaltar_unidad(
                 info["tematica"], campo, ctx, opts,
-                cfg_capa.get("color_resaltado", "49,130,189"),
-                "Otras unidades ({})".format(
+                cfg_capa.get("color_resaltado", "0,150,255"),
+                cfg_capa.get("leyenda_otras") or "Otras unidades ({})".format(
                     cfg_capa.get("titulo_capa") or info["tematica"].name()),
-                log)
+                log, prefijo=cfg_capa.get("prefijo_resaltado"),
+                detalle=cfg_capa.get("detalle_resaltado"))
+            if info["resaltado"] and cfg_capa.get("zoom_resaltado") and ctx.get("geom_resaltada"):
+                info["zoom"] = _zoom_resaltado(map_item, ctx, project)
+                # La unidad resaltada encima del velo de fuera del estado (un
+                # arrecife en el mar o una cuenca que cruza al estado vecino)
+                if mascara is not None and mascara in capas and info["tematica"] in capas:
+                    capas.remove(info["tematica"])
+                    capas.insert(capas.index(mascara), info["tematica"])
             if info["resaltado"]:
                 # La propia capa ya etiqueta cada unidad: los centroides sobran.
                 capas = [c for c in capas if not c.name().startswith("centroides_")]
@@ -747,9 +844,15 @@ def _estilizar_mapa(comp, map_item, cfg_capa, opts, ctx, log):
         fa.setColor(QColor("#444444"))
         g.setAnnotationTextFormat(fa)
         g.setLineSymbol(QgsLineSymbol.createSimple({"color": "255,255,255,120", "width": "0.15"}))
-        if estatal:
+        if estatal and not info.get("zoom"):
             g.setIntervalX(100000)
             g.setIntervalY(100000)
+        else:
+            # Coordenadas redondas (…500, 1000, 2000…), unas 6 líneas por eje
+            ext = map_item.extent()
+            paso = _paso_redondo(max(ext.width(), ext.height()) / 6)
+            g.setIntervalX(paso)
+            g.setIntervalY(paso)
 
     # 6. Flecha del norte en negro
     for it in comp.items():
@@ -771,12 +874,15 @@ def _estilizar_mapa(comp, map_item, cfg_capa, opts, ctx, log):
 
     map_item.invalidateCache()
     map_item.refresh()
-    info["capas_leyenda"] = [c for c in capas
+    info["capas_leyenda"] = sorted([c for c in capas
                              if c.type() == QgsMapLayerType.VectorLayer
                              and not c.name().startswith("centroides_")
                              and not c.name().startswith("[estilo] Máscara")
-                             and (not c.customProperty("estilo/grupo_leyenda")
-                                  or _hay_en_mapa(c, map_item, project))]
+                             and (not _grupo_leyenda(c)
+                                  or _hay_en_mapa(c, map_item, project))],
+                                   # El proyecto siempre al principio de la simbología
+                                   key=lambda c: 0 if c.name() in ("[estilo] Área del proyecto",
+                                                                   "[estilo] Punto del proyecto") else 1)
     return info
 
 
@@ -784,19 +890,43 @@ def _estilizar_mapa(comp, map_item, cfg_capa, opts, ctx, log):
 # Leyendas
 # ---------------------------------------------------------------------------
 
-def _estilo_leyenda(leyenda, opts, capas, titulo=None, tam=8.0, grande=False, compacto=1.0):
+def _reacomodar_categorias(capas, ancho):
+    for c in capas:
+        r = c.renderer()
+        if r is not None and r.type() == "categorizedSymbol":
+            for i, cat in enumerate(r.categories()):
+                r.updateCategoryLabel(i, textwrap.fill(cat.label().replace("\n", " "), ancho))
+        elif r is not None and r.type() == "RuleRenderer":
+            for regla in r.rootRule().children():
+                regla.setLabel(textwrap.fill(regla.label().replace("\n", " "), ancho))
+
+
+def _grupo_leyenda(capa):
+    """Grupo de la leyenda: el del estilo (p. ej. HIDROGRAFÍA) o el de la config."""
+    return capa.customProperty("estilo/grupo_leyenda") or capa.customProperty("grupo_leyenda")
+
+
+def _estilo_leyenda(leyenda, opts, capas, titulo=None, tam=8.0, grande=False, compacto=1.0,
+                    ancho_mm=None):
     """'compacto' (< 1) reduce en proporción símbolos y separaciones, para
-    leyendas con muchas entradas que no caben a tamaño normal."""
+    leyendas con muchas entradas que no caben a tamaño normal. 'ancho_mm'
+    reparte los nombres largos de las categorías según el ancho del panel."""
+    ancho_chars = None
+    if ancho_mm:
+        # ~0.18 mm por punto de letra y carácter; 14 mm para símbolo y márgenes
+        ancho_chars = max(20, int((ancho_mm - 14) / (tam * 0.18)))
+        _reacomodar_categorias(capas, ancho_chars)
     leyenda.setAutoUpdateModel(False)
     raiz = leyenda.model().rootGroup()
     raiz.clear()
     # Primero las capas sueltas, luego los grupos (p. ej. HIDROGRAFÍA)
-    sueltas = [c for c in capas if not c.customProperty("estilo/grupo_leyenda")]
-    agrupadas = [c for c in capas if c.customProperty("estilo/grupo_leyenda")]
+    sueltas = [c for c in capas if not _grupo_leyenda(c)]
+    agrupadas = [c for c in capas if _grupo_leyenda(c)]
     grupos = {}
     for c in sueltas + agrupadas:
-        _rule_single(c, c.name().replace("[estilo] ", ""))
-        nombre_grupo = c.customProperty("estilo/grupo_leyenda")
+        nombre = c.name().replace("[estilo] ", "")
+        _rule_single(c, textwrap.fill(nombre, ancho_chars) if ancho_chars else nombre)
+        nombre_grupo = _grupo_leyenda(c)
         if nombre_grupo:
             if nombre_grupo not in grupos:
                 grupos[nombre_grupo] = raiz.addGroup(nombre_grupo)
@@ -812,6 +942,8 @@ def _estilo_leyenda(leyenda, opts, capas, titulo=None, tam=8.0, grande=False, co
         QgsLegendRenderer.setNodeLegendStyle(
             nodo, QgsLegendStyle.Subgroup if sub else QgsLegendStyle.Hidden)
     leyenda.setTitle(titulo or "")
+    # Solo las categorías que de verdad aparecen en el mapa enlazado
+    leyenda.setLegendFilterByMapEnabled(True)
     leyenda.setFrameEnabled(False)
     leyenda.setBackgroundEnabled(False)
     leyenda.setResizeToContents(False)
@@ -859,13 +991,21 @@ def _barra(comp, map_item, opts, mm_seg=12.5, halo=False, item=None, tam=None):
         comp.addLayoutItem(item)
     item.setLinkedMap(map_item)
     item.setStyle("Line Ticks Up" if halo else "Single Box")
-    item.setUnits(_km_unit())
-    item.setUnitLabel("km")
+    km = _escala_km(map_item.scale(), mm_seg)
+    if km * 2 < 1:
+        # Barras de menos de 1 km en metros ("0 / 20 / 40 m", no "0,02 km")
+        item.setUnits(_m_unit())
+        item.setUnitLabel("m")
+        km_o_m = round(km * 1000, 6)
+    else:
+        item.setUnits(_km_unit())
+        item.setUnitLabel("km")
+        km_o_m = km
     item.setMapUnitsPerScaleBarUnit(1)
     item.setSegmentSizeMode(QgsScaleBarSettings.SegmentSizeFixed)
     item.setNumberOfSegments(2)
     item.setNumberOfSegmentsLeft(0)
-    item.setUnitsPerSegment(_escala_km(map_item.scale(), mm_seg))
+    item.setUnitsPerSegment(km_o_m)
     try:
         from qgis.core import QgsBasicNumericFormat
         nf = QgsBasicNumericFormat()
@@ -970,11 +1110,12 @@ def _panel_lateral(comp, ids, map_item, info, cfg, cfg_capa, opts, ctx, log):
     if leyenda is not None:
         # Si la simbología no cabe en su espacio (figuras con varias capas
         # categorizadas), se baja la letra paso a paso en vez de recortarla.
-        alto_max = (T + H * 0.52 if plano else y_sep2) - y_sep1 - 7
+        alto_max = (T + H * 0.56 if plano else y_sep2) - y_sep1 - 7
         tam = 10.5 if plano else 7.5
         for paso in range(5):
             _estilo_leyenda(leyenda, opts, info["capas_leyenda"], "SIMBOLOGÍA",
-                            tam, grande=plano and paso < 2, compacto=1.0 - 0.15 * paso)
+                            tam, grande=plano and paso < 2, compacto=1.0 - 0.15 * paso,
+                            ancho_mm=W)
             leyenda.updateLegend()
             try:
                 alto_ley = QgsLegendRenderer(
@@ -988,7 +1129,7 @@ def _panel_lateral(comp, ids, map_item, info, cfg, cfg_capa, opts, ctx, log):
         if plano:
             # El bloque de simbología mide lo que su contenido: sin huecos
             # cuando hay pocas categorías, con tope cuando hay muchas.
-            y_sep2 = min(max(y_sep1 + 1 + alto_ley + 5, T + H * 0.27), T + H * 0.52)
+            y_sep2 = min(max(y_sep1 + 1 + alto_ley + 5, T + H * 0.27), T + H * 0.56)
             y_sep3 = y_sep2 + H * 0.165
         _mover(leyenda, X, y_sep1 + 1, W, y_sep2 - y_sep1 - 2)
         leyenda.setZValue(10)
@@ -1003,7 +1144,8 @@ def _panel_lateral(comp, ids, map_item, info, cfg, cfg_capa, opts, ctx, log):
     if plano:
         y -= 5.0  # la barra ya dice "km": sin rótulo "Kilómetros" aparte
     else:
-        _etiqueta(comp, opts, "lbl_km", "Kilómetros", X, y, W, 4, _fmt(opts, 6.5, False, "#3a3a3a"))
+        _etiqueta(comp, opts, "lbl_km", "Metros" if barra.unitLabel() == "m" else "Kilómetros",
+                  X, y, W, 4, _fmt(opts, 6.5, False, "#3a3a3a"))
     lbl_crs = comp.itemById(ids.get("lbl_coordsys", "lbl_coordsys"))
     zona = map_item.crs().description()
     _etiqueta(comp, opts, ids.get("lbl_coordsys", "lbl_coordsys"),
@@ -1054,7 +1196,7 @@ def _panel_lateral(comp, ids, map_item, info, cfg, cfg_capa, opts, ctx, log):
         if it is None:
             it = QgsLayoutItemLabel(comp)
             comp.addLayoutItem(it)
-            it.setText(f"Escala 1:{int(map_item.scale()):,}".replace(",", " ")
+            it.setText(f"Escala 1:{round(map_item.scale()):,}".replace(",", " ")
                        if id_k == "lbl_escala" else f"Fecha: {_fecha(cfg)}")
         _etiqueta(comp, opts, ids.get(id_k, id_k), it.text(), x, T + H - 6.5, W / 2, 5,
                   _fmt(opts, 8.5 if plano else 7), item=it)

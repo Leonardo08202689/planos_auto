@@ -280,12 +280,12 @@ def reenlazar_barra_escala(layout_comp, map_item, log) -> None:
     magnitud = 10 ** math.floor(math.log10(max(extent.width(), extent.height()) / 10))
     # Contar también los cuadros parciales de ambos bordes.
     candidatos = sorted({
-        n / 2 * magnitud * factor
+        n * magnitud * factor
         for factor in (0.1, 1, 10)
-        for n in range(2, 21)
+        for n in (1, 1.5, 2, 2.5, 3, 4, 5, 6, 8, 10)
         if all(
-            math.ceil(fin / (n / 2 * magnitud * factor))
-            - math.floor(inicio / (n / 2 * magnitud * factor)) <= 10
+            math.ceil(fin / (n * magnitud * factor))
+            - math.floor(inicio / (n * magnitud * factor)) <= 10
             for inicio, fin in (
                 (extent.xMinimum(), extent.xMaximum()),
                 (extent.yMinimum(), extent.yMaximum()),

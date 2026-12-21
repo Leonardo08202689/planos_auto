@@ -13,6 +13,7 @@ from qgis.core import (
     QgsCoordinateReferenceSystem,
     QgsCoordinateTransform,
     QgsFeature,
+    QgsField,
     QgsFillSymbol,
     QgsGeometry,
     QgsLayoutItemMap,
@@ -21,10 +22,14 @@ from qgis.core import (
     QgsProject,
     QgsRasterLayer,
     QgsRectangle,
+    QgsCategorizedSymbolRenderer,
+    QgsRendererCategory,
     QgsSingleSymbolRenderer,
     QgsVectorLayer,
 )
+from qgis.PyQt.QtCore import QVariant
 from datetime import datetime
+import json
 
 from core.capas      import (
     cargar_capa_extra,
@@ -59,6 +64,7 @@ from core.simbologia import (
     aplicar_estilo_poligono,
     aplicar_estilo_vertices,
     aplicar_etiquetas_pal,
+    aplicar_etiqueta_radio,
     aplicar_etiquetas_linea,
     aplicar_etiquetas_poligonos_grandes,
     aplicar_opacidad_capa,
@@ -327,6 +333,10 @@ def generar_composiciones(cfg: dict) -> None:
         # Aplicar defaults_capa
         cfg_capa = dict(cfg.get("defaults_capa", {}))
         cfg_capa.update(cfg_capa_raw)
+        # "{cve_ent}" en la config = estado donde cae el proyecto (figuras
+        # estatales de una plantilla que sirve para cualquier estado)
+        if capas_ref.get("cve_ent"):
+            cfg_capa = json.loads(json.dumps(cfg_capa).replace("{cve_ent}", capas_ref["cve_ent"]))
 
         def _fallo():
             return {
@@ -665,8 +675,7 @@ def generar_composiciones(cfg: dict) -> None:
                     spec.get("ancho_borde", "0.6"),
                 )))
                 if spec.get("etiquetar", True):
-                    aplicar_etiquetas_linea(capa_rad, "to_string(round(\"radio_m\", 1)) || ' m'", log,
-                                            es_expresion=True)
+                    aplicar_etiqueta_radio(capa_rad, "to_string(round(\"radio_m\", 1)) || ' m'", log)
                 capas_obj.append(capa_rad)
 
             for spec in cfg_capa.get("capas_postgis", []):
@@ -687,13 +696,23 @@ def generar_composiciones(cfg: dict) -> None:
                     continue
                 capa_r.setName(spec.get("nombre", spec["tabla_postgis"]))
                 capa_r.setRenderer(renderer_desde_spec(spec))
+                if spec.get("leyenda_por"):
+                    # Una entrada por valor (p. ej. el nombre de cada ANP), mismo símbolo
+                    simbolo = capa_r.renderer().symbol()
+                    idx = capa_r.fields().lookupField(spec["leyenda_por"])
+                    valores = sorted(str(v) for v in capa_r.uniqueValues(idx) if v) if idx >= 0 else []
+                    if valores:
+                        capa_r.setRenderer(QgsCategorizedSymbolRenderer(spec["leyenda_por"], [
+                            QgsRendererCategory(v, simbolo.clone(), v) for v in valores]))
+                if spec.get("grupo_leyenda"):
+                    capa_r.setCustomProperty("grupo_leyenda", spec["grupo_leyenda"])
                 if spec.get("campo_etiqueta"):
                     if geom_spec == "linea":
                         aplicar_etiquetas_linea(capa_r, spec["campo_etiqueta"], log,
                                                 es_expresion=True)
                     elif geom_spec == "punto":
                         aplicar_etiquetas_pal(capa_r, spec["campo_etiqueta"], log,
-                                              es_expresion=True)
+                                              es_expresion=True, al_lado=True)
                     else:
                         aplicar_etiquetas_poligonos_grandes(
                             capa_r, spec["campo_etiqueta"], log,
@@ -986,6 +1005,12 @@ def generar_composiciones(cfg: dict) -> None:
             or cfg_capa.get("numerar_leyenda", False)
         )
 
+        # "categoria_expresion": agrupa clases con una expresión QGIS en un
+        # campo virtual llamado como 'campo_categoria' (p. ej. USyV por tipo).
+        if cfg_capa.get("categoria_expresion") and campo_cat:
+            capa_recortada.addExpressionField(
+                cfg_capa["categoria_expresion"], QgsField(campo_cat, QVariant.String))
+
         if qml_ruta and os.path.exists(qml_ruta):
             capa_recortada.loadNamedStyle(qml_ruta)
             log.debug(f" ✓ Estilo QML aplicado: {estilo_qml}")
@@ -1069,14 +1094,18 @@ def generar_composiciones(cfg: dict) -> None:
                 simbolo = QgsLineSymbol.createSimple({
                     "color": color, "line_width": spec.get("ancho_linea", "0.6"),
                 })
-            c.setRenderer(QgsSingleSymbolRenderer(simbolo))
+            if spec.get("categorias"):
+                # Mismo formato que 'capas_postgis' (p. ej. corrientes perenne/intermitente)
+                c.setRenderer(renderer_desde_spec({"tipo_geom": "linea", **spec}))
+            else:
+                c.setRenderer(QgsSingleSymbolRenderer(simbolo))
             if spec.get("campo_etiqueta"):
                 if spec.get("tipo_geom") == "linea":
                     aplicar_etiquetas_linea(c, spec["campo_etiqueta"], log)
                 else:
                     aplicar_etiquetas_pal(c, spec["campo_etiqueta"], log)
-            if grupo_extra:
-                c.setCustomProperty("grupo_leyenda", grupo_extra)
+            if spec.get("grupo_leyenda") or grupo_extra:
+                c.setCustomProperty("grupo_leyenda", spec.get("grupo_leyenda") or grupo_extra)
             project.addMapLayer(c, False)
             grupo_plano.insertLayer(0, c)
             capas_extra_obj.append(c)

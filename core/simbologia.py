@@ -234,7 +234,7 @@ def aplicar_renderer_categorizado(
         return str(v)
 
     valores = sorted(
-        [v for v in capa.dataProvider().uniqueValues(idx) if v is not None],
+        [v for v in capa.uniqueValues(idx) if v is not None],
         key=_orden_valor,
     )
     if not valores:
@@ -344,24 +344,31 @@ def aplicar_opacidad_capa(capa, opacidad: float, log) -> None:
 
 def aplicar_etiquetas_pal(
     capa_centroides, campo: str, log,
-    ocultar_simbolo: bool = False, es_expresion: bool = False,
+    ocultar_simbolo: bool = False, es_expresion: bool = False, al_lado: bool = False,
 ) -> None:
     """Etiquetas PAL con halo blanco. 'ocultar_simbolo' hace transparente el símbolo
     del punto (para capas de centroides que solo existen como ancla de la etiqueta).
     'es_expresion' trata 'campo' como expresión QGIS (p. ej. para combinar varios
-    campos en una sola etiqueta) en vez de un nombre de campo simple."""
-    if not campo:
-        return
-
+    campos en una sola etiqueta) en vez de un nombre de campo simple.
+    'al_lado' pone la etiqueta junto al punto en vez de encima (cuando el
+    símbolo del punto es la información, p. ej. localidades por categoría)."""
     if ocultar_simbolo:
         simbolo = QgsMarkerSymbol.createSimple({"color": "0,0,0,0", "outline_style": "no"})
         capa_centroides.setRenderer(QgsSingleSymbolRenderer(simbolo))
+    if not campo:
+        return
 
     pal              = QgsPalLayerSettings()
     pal.fieldName    = campo
     pal.isExpression = es_expresion
     pal.enabled      = True
     pal.placement    = _placement_over_point()
+    if al_lado:
+        try:
+            pal.placement = Qgis.LabelPlacement.AroundPoint
+        except AttributeError:
+            pal.placement = QgsPalLayerSettings.AroundPoint
+        pal.dist = 1.0
 
     fmt = QgsTextFormat()
     fmt.setFont(QFont("Arial", 7, QFont.Bold))
@@ -422,10 +429,11 @@ def aplicar_etiquetas_poligonos_grandes(
     if not campo:
         return
 
-    pal           = QgsPalLayerSettings()
-    pal.fieldName = campo
-    pal.enabled   = True
-    pal.placement = QgsPalLayerSettings.Horizontal
+    pal              = QgsPalLayerSettings()
+    pal.fieldName    = campo
+    pal.isExpression = True  # acepta nombre de campo o expresión ("nom_geo")
+    pal.enabled      = True
+    pal.placement    = QgsPalLayerSettings.Horizontal
 
     fmt = QgsTextFormat()
     fmt.setFont(QFont("Arial", 8, QFont.Bold))
@@ -450,3 +458,36 @@ def aplicar_etiquetas_poligonos_grandes(
     capa.setLabeling(QgsVectorLayerSimpleLabeling(pal))
     capa.triggerRepaint()
     log.debug(f" ✓ Etiquetas (solo polígonos grandes) en campo '{campo}'")
+
+
+def aplicar_etiqueta_radio(capa, expresion: str, log) -> None:
+    """Rótulo horizontal centrado arriba de cada anillo de radio (p. ej.
+    "500 m"), en vez de correr vertical sobre el contorno."""
+    pal = QgsPalLayerSettings()
+    pal.fieldName    = expresion
+    pal.isExpression = True
+    pal.enabled      = True
+    pal.placement    = _placement_over_point()
+
+    fmt = QgsTextFormat()
+    fmt.setFont(QFont("Arial", 8, QFont.Bold))
+    fmt.setSize(8)
+    fmt.setColor(QColor(30, 30, 30))
+    buf = QgsTextBufferSettings()
+    buf.setEnabled(True)
+    buf.setSize(1.0)
+    buf.setColor(QColor(255, 255, 255, 230))
+    fmt.setBuffer(buf)
+    pal.setFormat(fmt)
+
+    dd = pal.dataDefinedProperties()
+    dd.setProperty(QgsPalLayerSettings.PositionX, QgsProperty.fromExpression("x(centroid($geometry))"))
+    dd.setProperty(QgsPalLayerSettings.PositionY, QgsProperty.fromExpression("y_max($geometry)"))
+    dd.setProperty(QgsPalLayerSettings.Hali, QgsProperty.fromValue("Center"))
+    dd.setProperty(QgsPalLayerSettings.Vali, QgsProperty.fromValue("Bottom"))
+    pal.setDataDefinedProperties(dd)
+
+    capa.setLabelsEnabled(True)
+    capa.setLabeling(QgsVectorLayerSimpleLabeling(pal))
+    capa.triggerRepaint()
+    log.debug(" ✓ Rótulo de radio arriba del anillo")

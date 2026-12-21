@@ -58,13 +58,103 @@ _PALETAS = {
 }
 
 
+# Colores fijos por nombre de la unidad (se compara el inicio del nombre): la
+# misma unidad sale igual en todos los planos y las vecinas no se confunden.
+# Suelos: grupos WRB, inspirado en la leyenda FAO/ISRIC.
+_COLORES_SUELO = {
+    "acrisol": "#f4b183", "alisol": "#f2d24b", "andosol": "#b35a3a",
+    "arenosol": "#f2e18c", "calcisol": "#f3e6b3", "cambisol": "#f0b05a",
+    "chernozem": "#6b4f35", "durisol": "#d1b26f", "ferralsol": "#e0663a",
+    "fluvisol": "#66c2c9", "gleysol": "#6b8fc9", "gypsisol": "#f7f0c6",
+    "histosol": "#5c4033", "kastanozem": "#a2643a", "leptosol": "#b0b0b0",
+    "lixisol": "#f7a55b", "luvisol": "#e48a5c", "nitisol": "#c25b3b",
+    "phaeozem": "#c98b3c", "planosol": "#c1a17a", "plinthosol": "#d77a2c",
+    "regosol": "#e8c4a0", "solonchak": "#e9a3c9", "solonetz": "#c99bd1",
+    "stagnosol": "#8fa9c9", "technosol": "#e07a7a", "tecnosol": "#e07a7a",
+    "umbrisol": "#7a8a5c", "vertisol": "#8c7bb3",
+    "cuerpo de agua": "#7fb6e6", "zona urbana": "#d9d9d9",
+}
+# Topoformas (sistema de topoformas INEGI): de lo plano a lo abrupto.
+_COLORES_TOPOFORMA = {
+    "llanura": "#d9ec9b", "playa": "#f6eaa0", "bajada": "#f3d28a",
+    "valle": "#b7dd8e", "meseta": "#e8b36a", "lomer": "#e39a5a",
+    "cañada": "#cf8a5c", "cañón": "#b86a4a", "sierra": "#9c5b3c",
+    "volc": "#8a4a5c", "cuerpo de agua": "#7fb6e6", "zona urbana": "#d9d9d9",
+}
+# Uso de suelo y vegetación (INEGI Serie VII/VIII): agricultura en amarillos,
+# selvas en verdes (más oscuro mientras más húmeda/alta); la vegetación
+# secundaria se aclara según su fase (ver _fase_secundaria).
+_COLORES_USV = {
+    "agricultura de riego": "#f0c94d", "agricultura de temporal": "#f6e7a1",
+    "agricultura de humedad": "#d9e89c", "agroindustrial": "#c9a0dc",
+    "pastizal cultivado": "#c7e07a", "pastizal inducido": "#d6e68a",
+    "pastizal natural": "#d8d27a", "asentamientos": "#e07a7a", "zona urbana": "#e07a7a",
+    "cuerpo de agua": "#7fb6e6", "desprovisto": "#bdbdbd", "sin vegetación": "#dcdcdc",
+    "popal": "#62b6a6", "tular": "#3f9a8a", "manglar": "#2a7f62",
+    "dunas costeras": "#d9c48f", "sabana": "#b39d45",
+    "selva baja caducifolia": "#5f9e3a", "selva baja subcaducifolia": "#4a8f3c",
+    "selva mediana subcaducifolia": "#33803a", "selva mediana subperennifolia": "#1f6e3a",
+    "selva alta": "#155c30", "bosque": "#2e6b3f", "matorral": "#a88f55",
+}
+# Cuánto se aclara (mezcla con blanco) la vegetación secundaria por fase
+_FASE_SECUNDARIA = {"arbórea": 0.25, "arbustiva": 0.45, "herbácea": 0.65}
+
+
+def _aclarar(hex_color: str, t: float) -> str:
+    r, g, b = (int(hex_color[i:i + 2], 16) for i in (1, 3, 5))
+    return "#" + "".join(f"{round(c + (255 - c) * t):02x}" for c in (r, g, b))
+
+
+# Geología (tipo de roca SGM/INEGI), con las convenciones usuales: depósitos
+# cuaternarios en amarillos, volcánicas en rojizos, sedimentarias marinas en
+# azules, intrusivas en rosas y metamórficas en violetas.
+_COLORES_GEOLOGIA = {
+    "aluvi": "#ffe066", "eólico": "#f2a94e", "eolico": "#f2a94e", "litoral": "#f7d08a",
+    "lacustre": "#cfe6f2", "palustre": "#b9dccf", "residual": "#efdcae",
+    "conglomerado": "#e6c97a", "arenisca": "#efd38c", "lutita": "#c9d79c",
+    "limolita": "#d4dca8", "caliza": "#9fcbe8", "dolomía": "#86b8de", "yeso": "#e3eef7",
+    "lahar": "#c8553d", "volcanoclást": "#e5b392", "toba": "#ecb3a0", "brecha volc": "#d99a86",
+    "basalto": "#c26a55", "andesita": "#d4836a", "dacita": "#e09a8a", "riolita": "#f0a3a3",
+    "granit": "#f2a6c6", "granodiorita": "#e98fb6", "diorita": "#d77aa3", "gabro": "#b86a8f",
+    "esquisto": "#b9a3d4", "gneis": "#a58cc8", "metam": "#c0aadb", "mármol": "#c9d4ee",
+    "cuerpo de agua": "#7fb6e6", "no aplicable": "#d9d9d9",
+}
+# Clima (fórmula de Köppen modificada por García): se compara el INICIO de la
+# fórmula (lo que va antes de " – "). Húmedos en verdes oscuros, subhúmedos de
+# ocre (Aw0, menos húmedo) a verde (Aw2), secos en naranjas, templados en azules.
+_COLORES_CLIMA = {
+    "af": "#1a7a3c", "am": "#2f9a4c", "aw2": "#74c476", "aw1": "#c2e07a", "aw0": "#f2c14e",
+    "a(c)w": "#9ed9a0", "a(c)m": "#5fb878", "a(c)f": "#3a9a5a",
+    "(a)c(w2)": "#8ccde0", "(a)c(w1)": "#a9d8e6", "(a)c(w0)": "#c6e4ee", "(a)c(m)": "#6fb8d6", "(a)c(f)": "#4ea3cc",
+    "c(w2)": "#6a9fd4", "c(w1)": "#8fb6e0", "c(w0)": "#b4cdea", "c(m)": "#5a8fc8", "c(f)": "#4a7fbf",
+    "c(e)": "#9b9bd6", "e": "#d9d9f2",
+    "bs1": "#f6b26b", "bs0": "#f08a4b", "bso": "#e8683a", "bw": "#d9482b",
+}
+_COLORES_FIJOS = {"suelos": _COLORES_SUELO, "topoformas": _COLORES_TOPOFORMA,
+                  "geologia": _COLORES_GEOLOGIA,
+                  "vegetacion": _COLORES_USV}
+
+
 def paletas_disponibles() -> list:
     """Nombres de paletas válidos para el campo 'paleta' del JSON."""
-    return list(_PALETAS)
+    return list(_PALETAS) + [p for p in _COLORES_FIJOS if p not in _PALETAS]
 
 
 def color_para_categoria(indice: int, valor: str, paleta: str = "default") -> str:
     """Devuelve un color hex '#rrggbb' de la paleta; si se agota, genera uno por hash."""
+    nombre = str(valor).strip().lower()
+    if paleta == "clima":
+        formula = nombre.split(" – ")[0].split(",")[-1].strip()
+        # La clave más larga que coincida (Aw1 antes que A, (A)C(w1) antes que C(w1))
+        for clave in sorted(_COLORES_CLIMA, key=len, reverse=True):
+            if formula.startswith(clave):
+                return _COLORES_CLIMA[clave]
+    for clave, color in _COLORES_FIJOS.get(paleta, {}).items():
+        if clave in nombre:
+            if paleta == "vegetacion" and "secundaria" in nombre:
+                fase = next((t for f, t in _FASE_SECUNDARIA.items() if f in nombre), 0.45)
+                return _aclarar(color, fase)
+            return color
     colores = _PALETAS.get(paleta) or _PALETAS["default"]
     if indice < len(colores):
         return colores[indice]
