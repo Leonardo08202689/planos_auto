@@ -37,6 +37,7 @@ from qgis.PyQt.QtGui import QColor, QFont, QPolygonF
 
 from qgis.core import (
     Qgis,
+    QgsCentroidFillSymbolLayer,
     QgsCoordinateReferenceSystem,
     QgsCoordinateTransform,
     QgsDistanceArea,
@@ -64,6 +65,7 @@ from qgis.core import (
     QgsFeatureRequest,
     QgsProperty,
     QgsSimpleFillSymbolLayer,
+    QgsSimpleMarkerSymbolLayer,
     QgsSimpleLineSymbolLayer,
     QgsRectangle,
     QgsRuleBasedLabeling,
@@ -527,9 +529,30 @@ def _resaltar_unidad(capa, campo, ctx, opts, color, otras, log):
                 else f"{nombre} (a ≈{dist:.0f} km del proyecto)")
     raiz = QgsRuleBasedRenderer.Rule(None)
     valor_sql = str(valor).replace("'", "''")
-    raiz.appendChild(QgsRuleBasedRenderer.Rule(QgsFillSymbol.createSimple({
-        "color": color + ",150", "outline_color": color + ",255", "outline_width": "0.5",
-    }), 0, 0, f"\"{campo}\" = '{valor_sql}'", etiqueta))
+    # Relleno + contorno grueso con halo blanco + círculo en el centro: a escala
+    # estatal una unidad chica o delgada (un médano, un arrecife) no se vería.
+    r, g, b = (int(x) for x in color.split(","))
+    resaltado = QgsFillSymbol.createSimple({
+        "color": color + ",170", "outline_color": "255,255,255,230", "outline_width": "1.6",
+    })
+    resaltado.appendSymbolLayer(QgsSimpleFillSymbolLayer(
+        QColor(0, 0, 0, 0), Qt.NoBrush, QColor(r, g, b), Qt.SolidLine, 0.8))
+    # Aro blanco ancho y aro de color encima
+    circulo = QgsMarkerSymbol.createSimple({
+        "name": "circle", "color": "0,0,0,0", "outline_color": "255,255,255,240",
+        "outline_width": "1.8", "size": "9",
+    })
+    aro = QgsSimpleMarkerSymbolLayer(Qgis.MarkerShape.Circle, 9.0)
+    aro.setColor(QColor(0, 0, 0, 0))
+    aro.setStrokeColor(QColor(r, g, b))
+    aro.setStrokeWidth(0.9)
+    circulo.appendSymbolLayer(aro)
+    centro = QgsCentroidFillSymbolLayer()
+    centro.setSubSymbol(circulo)
+    centro.setPointOnAllParts(False)
+    resaltado.appendSymbolLayer(centro)
+    raiz.appendChild(QgsRuleBasedRenderer.Rule(
+        resaltado, 0, 0, f"\"{campo}\" = '{valor_sql}'", etiqueta))
     raiz.appendChild(QgsRuleBasedRenderer.Rule(QgsFillSymbol.createSimple({
         "color": "255,255,255,0", "outline_color": "60,60,60,255",
         "outline_width": "0.3", "outline_style": "dash",
@@ -751,7 +774,7 @@ def _estilizar_mapa(comp, map_item, cfg_capa, opts, ctx, log):
                     campo = cfg_capa.get("campo_categoria")
             info["resaltado"] = _resaltar_unidad(
                 info["tematica"], campo, ctx, opts,
-                cfg_capa.get("color_resaltado", "49,130,189"),
+                cfg_capa.get("color_resaltado", "0,150,255"),
                 "Otras unidades ({})".format(
                     cfg_capa.get("titulo_capa") or info["tematica"].name()),
                 log)
