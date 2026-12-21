@@ -409,8 +409,9 @@
       "nombre_capa": "Clima",
       "titulo_capa": "TIPO DE CLIMA",
       "key": "id",
-      "campo_categoria": "etiqueta_clima",
-      "campo_etiqueta": "etiqueta_clima",
+      "campo_categoria": "categoria_clima",
+      "categoria_expresion": "\"form_clim\" || ' – ' || \"grupo\" || ' ' || lower(\"tipo\") || CASE WHEN \"subtipo\" IS NULL OR \"subtipo\" IN ('', 'No aplicable') THEN '' ELSE ', ' || lower(\"subtipo\") END",
+      "campo_etiqueta": "form_clim",
       "paleta": "clima",
       "fuente": "Climas 1902-2011, resolución 250 m. INEGI, 2020."
     },

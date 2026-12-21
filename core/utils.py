@@ -119,6 +119,17 @@ _COLORES_GEOLOGIA = {
     "esquisto": "#b9a3d4", "gneis": "#a58cc8", "metam": "#c0aadb", "mármol": "#c9d4ee",
     "cuerpo de agua": "#7fb6e6", "no aplicable": "#d9d9d9",
 }
+# Clima (fórmula de Köppen modificada por García): se compara el INICIO de la
+# fórmula (lo que va antes de " – "). Húmedos en verdes oscuros, subhúmedos de
+# ocre (Aw0, menos húmedo) a verde (Aw2), secos en naranjas, templados en azules.
+_COLORES_CLIMA = {
+    "af": "#1a7a3c", "am": "#2f9a4c", "aw2": "#74c476", "aw1": "#c2e07a", "aw0": "#f2c14e",
+    "a(c)w": "#9ed9a0", "a(c)m": "#5fb878", "a(c)f": "#3a9a5a",
+    "(a)c(w2)": "#8ccde0", "(a)c(w1)": "#a9d8e6", "(a)c(w0)": "#c6e4ee", "(a)c(m)": "#6fb8d6", "(a)c(f)": "#4ea3cc",
+    "c(w2)": "#6a9fd4", "c(w1)": "#8fb6e0", "c(w0)": "#b4cdea", "c(m)": "#5a8fc8", "c(f)": "#4a7fbf",
+    "c(e)": "#9b9bd6", "e": "#d9d9f2",
+    "bs1": "#f6b26b", "bs0": "#f08a4b", "bso": "#e8683a", "bw": "#d9482b",
+}
 _COLORES_FIJOS = {"suelos": _COLORES_SUELO, "topoformas": _COLORES_TOPOFORMA,
                   "geologia": _COLORES_GEOLOGIA,
                   "vegetacion": _COLORES_USV}
@@ -132,6 +143,12 @@ def paletas_disponibles() -> list:
 def color_para_categoria(indice: int, valor: str, paleta: str = "default") -> str:
     """Devuelve un color hex '#rrggbb' de la paleta; si se agota, genera uno por hash."""
     nombre = str(valor).strip().lower()
+    if paleta == "clima":
+        formula = nombre.split(" – ")[0].split(",")[-1].strip()
+        # La clave más larga que coincida (Aw1 antes que A, (A)C(w1) antes que C(w1))
+        for clave in sorted(_COLORES_CLIMA, key=len, reverse=True):
+            if formula.startswith(clave):
+                return _COLORES_CLIMA[clave]
     for clave, color in _COLORES_FIJOS.get(paleta, {}).items():
         if clave in nombre:
             if paleta == "vegetacion" and "secundaria" in nombre:
