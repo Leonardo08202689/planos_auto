@@ -344,12 +344,14 @@ def aplicar_opacidad_capa(capa, opacidad: float, log) -> None:
 
 def aplicar_etiquetas_pal(
     capa_centroides, campo: str, log,
-    ocultar_simbolo: bool = False, es_expresion: bool = False,
+    ocultar_simbolo: bool = False, es_expresion: bool = False, al_lado: bool = False,
 ) -> None:
     """Etiquetas PAL con halo blanco. 'ocultar_simbolo' hace transparente el símbolo
     del punto (para capas de centroides que solo existen como ancla de la etiqueta).
     'es_expresion' trata 'campo' como expresión QGIS (p. ej. para combinar varios
-    campos en una sola etiqueta) en vez de un nombre de campo simple."""
+    campos en una sola etiqueta) en vez de un nombre de campo simple.
+    'al_lado' pone la etiqueta junto al punto en vez de encima (cuando el
+    símbolo del punto es la información, p. ej. localidades por categoría)."""
     if ocultar_simbolo:
         simbolo = QgsMarkerSymbol.createSimple({"color": "0,0,0,0", "outline_style": "no"})
         capa_centroides.setRenderer(QgsSingleSymbolRenderer(simbolo))
@@ -361,6 +363,12 @@ def aplicar_etiquetas_pal(
     pal.isExpression = es_expresion
     pal.enabled      = True
     pal.placement    = _placement_over_point()
+    if al_lado:
+        try:
+            pal.placement = Qgis.LabelPlacement.AroundPoint
+        except AttributeError:
+            pal.placement = QgsPalLayerSettings.AroundPoint
+        pal.dist = 1.0
 
     fmt = QgsTextFormat()
     fmt.setFont(QFont("Arial", 7, QFont.Bold))

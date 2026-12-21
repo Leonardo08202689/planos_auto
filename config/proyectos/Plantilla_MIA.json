@@ -690,28 +690,28 @@
         },
         {
           "tipo_geom": "punto",
-          "nombre": "Localidades (Censo 2020)",
+          "nombre": "LOCALIDADES (CENSO 2020)",
           "campo_etiqueta": "\"nom_loc\"",
           "color_borde": "0,0,0,255",
-          "tamano": "2.6",
+          "tamano": "3.2",
           "categorias": {
             "campo": "categoria",
             "valores": [
               {
                 "valor": "Predominantemente indigena",
-                "etiqueta": "Predominantemente indígena (≥ 40 %)",
+                "etiqueta": "Predominantemente indígena (≥ 40 %)",
                 "forma": "circle",
                 "color": "165,0,38,255"
               },
               {
                 "valor": "Presencia indigena significativa",
-                "etiqueta": "Presencia indígena significativa (10–40 %)",
+                "etiqueta": "Presencia indígena significativa (10–40 %)",
                 "forma": "circle",
                 "color": "244,109,67,255"
               },
               {
                 "valor": "Presencia indigena dispersa",
-                "etiqueta": "Presencia indígena dispersa (< 10 %)",
+                "etiqueta": "Presencia indígena dispersa (< 10 %)",
                 "forma": "circle",
                 "color": "254,224,139,255"
               },

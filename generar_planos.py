@@ -712,7 +712,7 @@ def generar_composiciones(cfg: dict) -> None:
                                                 es_expresion=True)
                     elif geom_spec == "punto":
                         aplicar_etiquetas_pal(capa_r, spec["campo_etiqueta"], log,
-                                              es_expresion=True)
+                                              es_expresion=True, al_lado=True)
                     else:
                         aplicar_etiquetas_poligonos_grandes(
                             capa_r, spec["campo_etiqueta"], log,
