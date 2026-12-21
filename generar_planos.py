@@ -22,6 +22,8 @@ from qgis.core import (
     QgsProject,
     QgsRasterLayer,
     QgsRectangle,
+    QgsCategorizedSymbolRenderer,
+    QgsRendererCategory,
     QgsSingleSymbolRenderer,
     QgsVectorLayer,
 )
@@ -689,6 +691,14 @@ def generar_composiciones(cfg: dict) -> None:
                     continue
                 capa_r.setName(spec.get("nombre", spec["tabla_postgis"]))
                 capa_r.setRenderer(renderer_desde_spec(spec))
+                if spec.get("leyenda_por"):
+                    # Una entrada por valor (p. ej. el nombre de cada ANP), mismo símbolo
+                    simbolo = capa_r.renderer().symbol()
+                    idx = capa_r.fields().lookupField(spec["leyenda_por"])
+                    valores = sorted(str(v) for v in capa_r.uniqueValues(idx) if v) if idx >= 0 else []
+                    if valores:
+                        capa_r.setRenderer(QgsCategorizedSymbolRenderer(spec["leyenda_por"], [
+                            QgsRendererCategory(v, simbolo.clone(), v) for v in valores]))
                 if spec.get("grupo_leyenda"):
                     capa_r.setCustomProperty("grupo_leyenda", spec["grupo_leyenda"])
                 if spec.get("campo_etiqueta"):

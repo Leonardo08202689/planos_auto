@@ -297,7 +297,9 @@
       "titulo_capa": "USO DE SUELO Y VEGETACIÓN",
       "campo_categoria": "categoria_usv",
       "categoria_expresion": "\"cve_union\" || ' – ' || upper(left(\"descripcio\", 1)) || lower(substr(\"descripcio\", 2))",
-      "recortar_a": {"capa_qgis": "region_ecologica"},
+      "recortar_a": {
+        "capa_qgis": "region_ecologica"
+      },
       "campo_etiqueta": "cve_union",
       "paleta": "vegetacion",
       "fuente": "Conjunto de datos vectoriales de Uso del Suelo y Vegetación. Escala 1:250 000. Serie VIII. INEGI."
@@ -422,55 +424,66 @@
       "escala": 100000,
       "capas_postgis": [
         {
-          "tabla_postgis": "aica_nacional",
-          "nombre": "AICA",
-          "grupo_leyenda": "AICA",
-          "color": "255,250,190,150",
-          "color_borde": "200,190,90,255",
-          "campo_etiqueta": "nombre"
-        },
-        {
-          "tabla_postgis": "regiones_hidrologicas_prioritarias",
-          "nombre": "RHP",
-          "grupo_leyenda": "RHP",
-          "color": "40,170,140,90",
-          "color_borde": "20,120,100,255",
-          "patron": "f_diagonal",
-          "campo_etiqueta": "nombre"
-        },
-        {
-          "tabla_postgis": "regiones_terrestres_prioritarias",
-          "nombre": "RTP",
-          "grupo_leyenda": "RTP",
-          "color": "245,166,35,110",
-          "color_borde": "190,110,0,255",
-          "patron": "b_diagonal",
-          "campo_etiqueta": "nombre"
-        },
-        {
-          "tabla_postgis": "anp_estatales",
-          "nombre": "ANP Estatales",
-          "grupo_leyenda": "ANP ESTATAL",
-          "color": "240,220,0,130",
-          "color_borde": "60,60,0,255",
-          "patron": "f_diagonal",
-          "campo_etiqueta": "nombre"
-        },
-        {
-          "tabla_postgis": "anp_federales",
-          "nombre": "ANP Federales",
-          "grupo_leyenda": "ANP FEDERAL",
-          "color": "120,180,240,110",
-          "color_borde": "30,90,180,255",
-          "patron": "b_diagonal",
-          "campo_etiqueta": "nombre"
-        },
-        {
           "capa_qgis": "region_ecologica",
           "nombre": "Región Ecológica",
           "color": "0,0,0,0",
           "color_borde": "220,0,160,255",
           "ancho_borde": "1.4"
+        },
+        {
+          "tabla_postgis": "aica_nacional",
+          "nombre": "AICA",
+          "grupo_leyenda": "AICA",
+          "color": "255,215,0,45",
+          "color_borde": "215,165,0,255",
+          "campo_etiqueta": "nombre",
+          "leyenda_por": "nombre",
+          "ancho_borde": "1.2",
+          "estilo_borde": "dash"
+        },
+        {
+          "tabla_postgis": "regiones_hidrologicas_prioritarias",
+          "nombre": "RHP",
+          "grupo_leyenda": "REGIÓN HIDROLÓGICA PRIORITARIA",
+          "color": "40,170,140,70",
+          "color_borde": "20,120,100,255",
+          "patron": "f_diagonal",
+          "campo_etiqueta": "nombre",
+          "leyenda_por": "nombre",
+          "ancho_borde": "0.8"
+        },
+        {
+          "tabla_postgis": "regiones_terrestres_prioritarias",
+          "nombre": "RTP",
+          "grupo_leyenda": "REGIÓN TERRESTRE PRIORITARIA",
+          "color": "245,166,35,80",
+          "color_borde": "190,110,0,255",
+          "patron": "b_diagonal",
+          "campo_etiqueta": "nombre",
+          "leyenda_por": "nombre",
+          "ancho_borde": "0.8"
+        },
+        {
+          "tabla_postgis": "anp_estatales",
+          "nombre": "ANP Estatales",
+          "grupo_leyenda": "ANP ESTATAL",
+          "color": "240,220,0,90",
+          "color_borde": "60,60,0,255",
+          "patron": "f_diagonal",
+          "campo_etiqueta": "nombre",
+          "leyenda_por": "nombre",
+          "ancho_borde": "0.8"
+        },
+        {
+          "tabla_postgis": "anp_federales",
+          "nombre": "ANP Federales",
+          "grupo_leyenda": "ANP FEDERAL",
+          "color": "120,180,240,90",
+          "color_borde": "30,90,180,255",
+          "patron": "b_diagonal",
+          "campo_etiqueta": "nombre",
+          "leyenda_por": "nombre",
+          "ancho_borde": "0.8"
         }
       ],
       "fuente": "CONANP (ANP federales), ANP estatales, CONABIO (RTP, RHP, AICA)."
