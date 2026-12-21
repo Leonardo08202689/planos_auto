@@ -191,11 +191,29 @@
           "nombre": "Área de influencia 750 m",
           "color": "0,0,0,0",
           "color_borde": "245,166,35,255",
-          "estilo_borde": "solid",
-          "ancho_borde": "0.8"
+          "estilo_borde": "dash",
+          "ancho_borde": "1.2"
         }
       ],
       "capas_postgis": [
+        {
+          "nombre": "Localidades",
+          "color": "255,230,90,170",
+          "color_borde": "200,150,0,255",
+          "campo_etiqueta": "\"nom_geo\"",
+          "umbral_etiqueta": 0,
+          "schema": "cartografia_base",
+          "tabla_postgis": "cnit50k_2026_localidad_a"
+        },
+        {
+          "tipo_geom": "linea",
+          "nombre": "Carreteras",
+          "color": "232,35,27,255",
+          "color_borde": "90,0,0,255",
+          "ancho_linea": "1.0",
+          "schema": "cartografia_base",
+          "tabla_postgis": "cnit50k_2026_carretera_l"
+        },
         {
           "capa_qgis": "region_ecologica",
           "nombre": "Región Ecológica",
@@ -204,7 +222,7 @@
           "ancho_borde": "1.4"
         }
       ],
-      "fuente": "Área de influencia de 750 m y Región Ecológica del proyecto."
+      "fuente": "Área de influencia: radio de 750 m desde el centro del proyecto. Región ecológica: delimitación propia del proyecto. Localidades y carreteras: Conjunto nacional de información topográfica 1:50 000, 2026. INEGI."
     },
     {
       "centrar_en": {
