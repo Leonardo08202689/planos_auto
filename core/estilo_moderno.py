@@ -63,6 +63,7 @@ from qgis.core import (
     QgsPalLayerSettings,
     QgsFeatureRequest,
     QgsProperty,
+    QgsSimpleFillSymbolLayer,
     QgsSimpleLineSymbolLayer,
     QgsRectangle,
     QgsRuleBasedLabeling,
@@ -387,9 +388,11 @@ _ETIQUETA_AGUA = {
     "ríos (cuerpo ancho)": "Ríos (cauce ancho)",
 }
 # Colores para unidades que se dibujan solo con contorno (subcuencas, etc.)
-# Sin morados/rosas: no deben confundirse con el magenta de la región ecológica
-_PALETA_CONTORNO = ["8,81,156", "0,109,44", "166,86,40", "37,37,37",
-                    "0,128,128", "200,120,0", "90,90,160", "120,70,20"]
+# Contrastan con el satélite (verdes y cafés) y no se confunden con el
+# magenta de la región ni con el azul/cian de la hidrografía.
+# (sin negro: el punteado negro/blanco se lee como vía de ferrocarril)
+_PALETA_CONTORNO = ["230,110,0", "170,20,20", "120,60,20", "0,110,110",
+                    "150,150,0", "90,90,160", "200,160,0", "80,80,80"]
 
 
 def _estilo_agua(capa):
@@ -419,18 +422,23 @@ def _unidades_contorno(capa, campo, cfg_capa, opts):
         return False
     raiz = QgsRuleBasedRenderer.Rule(None)
     casos = []
-    for i, v in enumerate(valores):
-        if v in (None, ""):
-            continue
+    for i, v in enumerate(v for v in valores if v not in (None, "")):
         color = _PALETA_CONTORNO[i % len(_PALETA_CONTORNO)]
         v_sql = str(v).replace("'", "''")
-        raiz.appendChild(QgsRuleBasedRenderer.Rule(QgsFillSymbol.createSimple({
-            "color": color + ",55", "outline_color": color + ",255",
-            "outline_width": "1.2", "outline_style": "dash",
-        }), 0, 0, f"\"{campo}\" = '{v_sql}'", str(v)))
+        # Halo blanco continuo debajo y el punteado de color encima: el límite
+        # se ve sobre cualquier fondo de satélite.
+        simbolo = QgsFillSymbol.createSimple({
+            "color": color + ",40", "outline_color": "255,255,255,230",
+            "outline_width": "2.4", "outline_style": "solid",
+        })
+        r, g, b = (int(x) for x in color.split(","))
+        simbolo.appendSymbolLayer(QgsSimpleFillSymbolLayer(
+            QColor(0, 0, 0, 0), Qt.NoBrush, QColor(r, g, b), Qt.DashLine, 1.3))
+        raiz.appendChild(QgsRuleBasedRenderer.Rule(
+            simbolo, 0, 0, f"\"{campo}\" = '{v_sql}'", str(v)))
         casos.append(f"WHEN \"{campo}\" = '{v_sql}' THEN '{color}'")
     capa.setRenderer(QgsRuleBasedRenderer(raiz))
-    capa.setOpacity(0.9)  # el relleno ya es tenue (alfa 55); el contorno debe verse
+    capa.setOpacity(1.0)  # el relleno ya es tenue (alfa 40); el contorno debe verse
 
     prefijo = cfg_capa.get("prefijo_etiqueta")
     if prefijo is None:
