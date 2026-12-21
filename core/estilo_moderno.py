@@ -391,8 +391,9 @@ _ETIQUETA_AGUA = {
 # Contrastan con el satélite (verdes y cafés) y no se confunden con el
 # magenta de la región ni con el azul/cian de la hidrografía.
 # (sin negro: el punteado negro/blanco se lee como vía de ferrocarril)
-_PALETA_CONTORNO = ["230,110,0", "170,20,20", "120,60,20", "0,110,110",
-                    "150,150,0", "90,90,160", "200,160,0", "80,80,80"]
+# Tonos muy distintos entre sí (también como relleno translúcido)
+_PALETA_CONTORNO = ["230,110,0", "110,70,200", "0,140,120", "200,160,0",
+                    "170,20,20", "60,120,200", "120,60,20", "80,80,80"]
 
 
 def _estilo_agua(capa):
@@ -428,7 +429,7 @@ def _unidades_contorno(capa, campo, cfg_capa, opts):
         # Halo blanco continuo debajo y el punteado de color encima: el límite
         # se ve sobre cualquier fondo de satélite.
         simbolo = QgsFillSymbol.createSimple({
-            "color": color + ",40", "outline_color": "255,255,255,230",
+            "color": color + ",75", "outline_color": "255,255,255,230",
             "outline_width": "2.4", "outline_style": "solid",
         })
         r, g, b = (int(x) for x in color.split(","))
@@ -438,7 +439,7 @@ def _unidades_contorno(capa, campo, cfg_capa, opts):
             simbolo, 0, 0, f"\"{campo}\" = '{v_sql}'", str(v)))
         casos.append(f"WHEN \"{campo}\" = '{v_sql}' THEN '{color}'")
     capa.setRenderer(QgsRuleBasedRenderer(raiz))
-    capa.setOpacity(1.0)  # el relleno ya es tenue (alfa 40); el contorno debe verse
+    capa.setOpacity(1.0)  # el relleno ya es translúcido (alfa 75); el contorno debe verse
 
     prefijo = cfg_capa.get("prefijo_etiqueta")
     if prefijo is None:
