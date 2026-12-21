@@ -795,8 +795,8 @@
       "fuente": "CONAGUA, SIGA. Disponibilidad de agua en acuíferos, actualización 09/11/2023 (DOF).",
       "tabla_postgis": "acuiferos_conagua_2023",
       "leyenda_otras": "Otros acuíferos",
-      "prefijo_resaltado": "\"clv_acui\"",
-      "detalle_resaltado": "CASE WHEN \"dma_positi\" > 0 THEN 'disponibilidad de ' || to_string(round(\"dma_positi\", 2)) || ' hm³/año' ELSE 'sin disponibilidad, déficit de ' || to_string(round(abs(\"dma_negati\"), 2)) || ' hm³/año' END || ' (DOF 2023)'"
+      "prefijo_resaltado": "'Acuífero ' || \"clv_acui\"",
+      "detalle_resaltado": "'Disponibilidad media anual de agua subterránea: ' || CASE WHEN \"dma_positi\" > 0 THEN to_string(round(\"dma_positi\", 2)) || ' hm³/año' || '\\n' || '(volumen disponible para nuevas concesiones; DOF 2023)' ELSE '−' || to_string(round(abs(\"dma_negati\"), 2)) || ' hm³/año' || '\\n' || '(sin volumen disponible para nuevas concesiones; DOF 2023)' END"
     },
     {
       "tipo": "capas_combinadas",
