@@ -105,7 +105,22 @@ def _aclarar(hex_color: str, t: float) -> str:
     return "#" + "".join(f"{round(c + (255 - c) * t):02x}" for c in (r, g, b))
 
 
+# Geología (tipo de roca SGM/INEGI), con las convenciones usuales: depósitos
+# cuaternarios en amarillos, volcánicas en rojizos, sedimentarias marinas en
+# azules, intrusivas en rosas y metamórficas en violetas.
+_COLORES_GEOLOGIA = {
+    "aluvi": "#ffe066", "eólico": "#f2a94e", "eolico": "#f2a94e", "litoral": "#f7d08a",
+    "lacustre": "#cfe6f2", "palustre": "#b9dccf", "residual": "#efdcae",
+    "conglomerado": "#e6c97a", "arenisca": "#efd38c", "lutita": "#c9d79c",
+    "limolita": "#d4dca8", "caliza": "#9fcbe8", "dolomía": "#86b8de", "yeso": "#e3eef7",
+    "lahar": "#c8553d", "volcanoclást": "#e5b392", "toba": "#ecb3a0", "brecha volc": "#d99a86",
+    "basalto": "#c26a55", "andesita": "#d4836a", "dacita": "#e09a8a", "riolita": "#f0a3a3",
+    "granit": "#f2a6c6", "granodiorita": "#e98fb6", "diorita": "#d77aa3", "gabro": "#b86a8f",
+    "esquisto": "#b9a3d4", "gneis": "#a58cc8", "metam": "#c0aadb", "mármol": "#c9d4ee",
+    "cuerpo de agua": "#7fb6e6", "no aplicable": "#d9d9d9",
+}
 _COLORES_FIJOS = {"suelos": _COLORES_SUELO, "topoformas": _COLORES_TOPOFORMA,
+                  "geologia": _COLORES_GEOLOGIA,
                   "vegetacion": _COLORES_USV}
 
 
