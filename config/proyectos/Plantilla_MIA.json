@@ -327,8 +327,24 @@
           {
             "tipo_geom": "linea",
             "nombre": "Corrientes de agua",
-            "color": "0,200,230,255",
-            "ancho_linea": "0.4",
+            "grupo_leyenda": "CORRIENTES DE AGUA",
+            "categorias": {
+              "campo": "condicion",
+              "valores": [
+                {
+                  "valor": "Perenne",
+                  "etiqueta": "Perenne",
+                  "color": "30,90,220,255",
+                  "ancho_linea": "0.6"
+                },
+                {
+                  "valor": "Intermitente",
+                  "etiqueta": "Intermitente",
+                  "color": "0,200,230,255",
+                  "ancho_linea": "0.4"
+                }
+              ]
+            },
             "schema": "cartografia_base",
             "tabla_postgis": "cnit50k_2026_corriente_ag_l"
           }
@@ -341,6 +357,7 @@
       "campo_categoria": "subcuenca",
       "campo_etiqueta": "subcuenca",
       "paleta": "agua",
+      "solo_contorno": true,
       "opacidad": 0.55,
       "fuente": "Subcuencas hidrográficas de México, 1:50 000. INEGI, 2010 (CONABIO). Corrientes y cuerpos de agua: topográfico 1:50 000, 2026. INEGI."
     },

@@ -1079,14 +1079,18 @@ def generar_composiciones(cfg: dict) -> None:
                 simbolo = QgsLineSymbol.createSimple({
                     "color": color, "line_width": spec.get("ancho_linea", "0.6"),
                 })
-            c.setRenderer(QgsSingleSymbolRenderer(simbolo))
+            if spec.get("categorias"):
+                # Mismo formato que 'capas_postgis' (p. ej. corrientes perenne/intermitente)
+                c.setRenderer(renderer_desde_spec({"tipo_geom": "linea", **spec}))
+            else:
+                c.setRenderer(QgsSingleSymbolRenderer(simbolo))
             if spec.get("campo_etiqueta"):
                 if spec.get("tipo_geom") == "linea":
                     aplicar_etiquetas_linea(c, spec["campo_etiqueta"], log)
                 else:
                     aplicar_etiquetas_pal(c, spec["campo_etiqueta"], log)
-            if grupo_extra:
-                c.setCustomProperty("grupo_leyenda", grupo_extra)
+            if spec.get("grupo_leyenda") or grupo_extra:
+                c.setCustomProperty("grupo_leyenda", spec.get("grupo_leyenda") or grupo_extra)
             project.addMapLayer(c, False)
             grupo_plano.insertLayer(0, c)
             capas_extra_obj.append(c)

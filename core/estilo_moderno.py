@@ -387,8 +387,9 @@ _ETIQUETA_AGUA = {
     "ríos (cuerpo ancho)": "Ríos (cauce ancho)",
 }
 # Colores para unidades que se dibujan solo con contorno (subcuencas, etc.)
-_PALETA_CONTORNO = ["8,81,156", "0,109,44", "122,1,119", "153,52,4",
-                    "37,37,37", "0,90,50", "84,39,143", "140,45,4"]
+# Sin morados/rosas: no deben confundirse con el magenta de la región ecológica
+_PALETA_CONTORNO = ["8,81,156", "0,109,44", "166,86,40", "37,37,37",
+                    "0,128,128", "200,120,0", "90,90,160", "120,70,20"]
 
 
 def _estilo_agua(capa):
@@ -425,11 +426,11 @@ def _unidades_contorno(capa, campo, cfg_capa, opts):
         v_sql = str(v).replace("'", "''")
         raiz.appendChild(QgsRuleBasedRenderer.Rule(QgsFillSymbol.createSimple({
             "color": color + ",55", "outline_color": color + ",255",
-            "outline_width": "0.8", "outline_style": "dash",
+            "outline_width": "1.2", "outline_style": "dash",
         }), 0, 0, f"\"{campo}\" = '{v_sql}'", str(v)))
         casos.append(f"WHEN \"{campo}\" = '{v_sql}' THEN '{color}'")
     capa.setRenderer(QgsRuleBasedRenderer(raiz))
-    capa.setOpacity(float(opts["opacidad_tematica"]) + 0.05)
+    capa.setOpacity(0.9)  # el relleno ya es tenue (alfa 55); el contorno debe verse
 
     prefijo = cfg_capa.get("prefijo_etiqueta")
     if prefijo is None:
@@ -816,10 +817,12 @@ def _estilizar_mapa(comp, map_item, cfg_capa, opts, ctx, log):
 def _reacomodar_categorias(capas, ancho):
     for c in capas:
         r = c.renderer()
-        if r is None or r.type() != "categorizedSymbol":
-            continue
-        for i, cat in enumerate(r.categories()):
-            r.updateCategoryLabel(i, textwrap.fill(cat.label().replace("\n", " "), ancho))
+        if r is not None and r.type() == "categorizedSymbol":
+            for i, cat in enumerate(r.categories()):
+                r.updateCategoryLabel(i, textwrap.fill(cat.label().replace("\n", " "), ancho))
+        elif r is not None and r.type() == "RuleRenderer":
+            for regla in r.rootRule().children():
+                regla.setLabel(textwrap.fill(regla.label().replace("\n", " "), ancho))
 
 
 def _grupo_leyenda(capa):
