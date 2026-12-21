@@ -37,7 +37,6 @@ from qgis.PyQt.QtGui import QColor, QFont, QPolygonF
 
 from qgis.core import (
     Qgis,
-    QgsCentroidFillSymbolLayer,
     QgsCoordinateReferenceSystem,
     QgsCoordinateTransform,
     QgsDistanceArea,
@@ -65,7 +64,6 @@ from qgis.core import (
     QgsFeatureRequest,
     QgsProperty,
     QgsSimpleFillSymbolLayer,
-    QgsSimpleMarkerSymbolLayer,
     QgsSimpleLineSymbolLayer,
     QgsRectangle,
     QgsRuleBasedLabeling,
@@ -79,6 +77,8 @@ from qgis.core import (
     QgsVectorLayerSimpleLabeling,
     QgsWkbTypes,
 )
+
+from .utils import escala_redonda_arriba
 
 MM = QgsUnitTypes.LayoutMillimeters
 
@@ -513,15 +513,16 @@ def _resaltar_unidad(capa, campo, ctx, opts, color, otras, log):
         if g is None or g.isEmpty():
             continue
         if g.contains(centro):
-            mejor = (f[campo], 0.0)
+            mejor = (f[campo], 0.0, QgsGeometry(g))
             break
         cerca = g.nearestPoint(centro)
         d = da.measureLine(centro.asPoint(), cerca.asPoint()) / 1000.0
         if mejor is None or d < mejor[1]:
-            mejor = (f[campo], d)
+            mejor = (f[campo], d, QgsGeometry(g))
     if mejor is None:
         return None
-    valor, dist = mejor
+    valor, dist, geom = mejor
+    ctx["geom_resaltada"] = (geom, capa.crs())
     nombre = str(valor)
     if nombre.isupper():
         nombre = _titulo_es(nombre)
@@ -529,28 +530,14 @@ def _resaltar_unidad(capa, campo, ctx, opts, color, otras, log):
                 else f"{nombre} (a ≈{dist:.0f} km del proyecto)")
     raiz = QgsRuleBasedRenderer.Rule(None)
     valor_sql = str(valor).replace("'", "''")
-    # Relleno + contorno grueso con halo blanco + círculo en el centro: a escala
-    # estatal una unidad chica o delgada (un médano, un arrecife) no se vería.
+    # Relleno + contorno grueso con halo blanco (unidades chicas o delgadas:
+    # ver "zoom_resaltado" para acercar el mapa a ellas).
     r, g, b = (int(x) for x in color.split(","))
     resaltado = QgsFillSymbol.createSimple({
         "color": color + ",170", "outline_color": "255,255,255,230", "outline_width": "1.6",
     })
     resaltado.appendSymbolLayer(QgsSimpleFillSymbolLayer(
         QColor(0, 0, 0, 0), Qt.NoBrush, QColor(r, g, b), Qt.SolidLine, 0.8))
-    # Aro blanco ancho y aro de color encima
-    circulo = QgsMarkerSymbol.createSimple({
-        "name": "circle", "color": "0,0,0,0", "outline_color": "255,255,255,240",
-        "outline_width": "1.8", "size": "9",
-    })
-    aro = QgsSimpleMarkerSymbolLayer(Qgis.MarkerShape.Circle, 9.0)
-    aro.setColor(QColor(0, 0, 0, 0))
-    aro.setStrokeColor(QColor(r, g, b))
-    aro.setStrokeWidth(0.9)
-    circulo.appendSymbolLayer(aro)
-    centro = QgsCentroidFillSymbolLayer()
-    centro.setSubSymbol(circulo)
-    centro.setPointOnAllParts(False)
-    resaltado.appendSymbolLayer(centro)
     raiz.appendChild(QgsRuleBasedRenderer.Rule(
         resaltado, 0, 0, f"\"{campo}\" = '{valor_sql}'", etiqueta))
     raiz.appendChild(QgsRuleBasedRenderer.Rule(QgsFillSymbol.createSimple({
@@ -565,7 +552,12 @@ def _resaltar_unidad(capa, campo, ctx, opts, color, otras, log):
     ls.isExpression = True
     ls.fieldName = f'wordwrap("{campo}", 24)'
     ls.setFormat(_fmt(opts, 6.5, True, "#2b2b2b", halo=True))
-    ls.placement = _placement_horizontal()
+    # A un lado del centroide: encima taparía las unidades chicas (un parque urbano)
+    try:
+        ls.placement = Qgis.LabelPlacement.AroundPoint
+    except AttributeError:
+        ls.placement = QgsPalLayerSettings.AroundPoint
+    ls.dist = 1.5
     ls.multilineAlign = _multilinea_centro()
     dd = ls.dataDefinedProperties()
     dd.setProperty(_prop("Show"), QgsProperty.fromExpression(
@@ -620,6 +612,26 @@ def _encuadrar_estado(map_item, contorno, project, margen=0.04):
         return
     e.grow(max(e.width(), e.height()) * margen)
     map_item.zoomToExtent(e)
+
+
+def _zoom_resaltado(map_item, ctx, project, margen=0.25, min_m=20000):
+    """Acerca el mapa al proyecto y a la unidad resaltada (en vez de todo el
+    estado), con escala redonda. Devuelve True si cambió el encuadre."""
+    geom, crs = ctx["geom_resaltada"]
+    try:
+        e = QgsCoordinateTransform(crs, map_item.crs(), project).transformBoundingBox(
+            geom.boundingBox())
+        p = QgsCoordinateTransform(ctx["crs_origen"], map_item.crs(), project).transform(
+            QgsGeometry(ctx["geom_poligono"]).centroid().asPoint())
+    except Exception:
+        return False
+    e.combineExtentWith(p.x(), p.y())
+    lado = max(e.width(), e.height(), min_m) * (1 + margen)
+    c = e.center()
+    map_item.zoomToExtent(QgsRectangle(c.x() - lado / 2, c.y() - lado / 2,
+                                       c.x() + lado / 2, c.y() + lado / 2))
+    map_item.setScale(escala_redonda_arriba(map_item.scale()))
+    return True
 
 
 def _unificar_fuente(labeling, familia):
@@ -778,6 +790,13 @@ def _estilizar_mapa(comp, map_item, cfg_capa, opts, ctx, log):
                 "Otras unidades ({})".format(
                     cfg_capa.get("titulo_capa") or info["tematica"].name()),
                 log)
+            if info["resaltado"] and cfg_capa.get("zoom_resaltado") and ctx.get("geom_resaltada"):
+                info["zoom"] = _zoom_resaltado(map_item, ctx, project)
+                # La unidad resaltada encima del velo de fuera del estado (un
+                # arrecife en el mar o una cuenca que cruza al estado vecino)
+                if mascara is not None and mascara in capas and info["tematica"] in capas:
+                    capas.remove(info["tematica"])
+                    capas.insert(capas.index(mascara), info["tematica"])
             if info["resaltado"]:
                 # La propia capa ya etiqueta cada unidad: los centroides sobran.
                 capas = [c for c in capas if not c.name().startswith("centroides_")]
@@ -803,7 +822,7 @@ def _estilizar_mapa(comp, map_item, cfg_capa, opts, ctx, log):
         fa.setColor(QColor("#444444"))
         g.setAnnotationTextFormat(fa)
         g.setLineSymbol(QgsLineSymbol.createSimple({"color": "255,255,255,120", "width": "0.15"}))
-        if estatal:
+        if estatal and not info.get("zoom"):
             g.setIntervalX(100000)
             g.setIntervalY(100000)
         else:

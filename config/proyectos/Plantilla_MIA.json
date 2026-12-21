@@ -432,11 +432,6 @@
       "sin_bbox_filter": true,
       "sin_basemap": true,
       "leyenda_centrada": true,
-      "recortar_a": {
-        "schema": "cartografia_base",
-        "tabla_postgis": "mexico_estados",
-        "filtro_extra": "cve_ent = '{cve_ent}'"
-      },
       "centrar_en": {
         "schema": "cartografia_base",
         "tabla_postgis": "mexico_estados",
@@ -446,7 +441,8 @@
       "ids_override": {
         "mapa": "Mapa 1"
       },
-      "fuente": "Áreas naturales protegidas federales. CONANP."
+      "fuente": "Áreas naturales protegidas federales. CONANP.",
+      "zoom_resaltado": true
     },
     {
       "tabla_postgis": "anp_estatales",
@@ -462,11 +458,6 @@
       "sin_bbox_filter": true,
       "sin_basemap": true,
       "leyenda_centrada": true,
-      "recortar_a": {
-        "schema": "cartografia_base",
-        "tabla_postgis": "mexico_estados",
-        "filtro_extra": "cve_ent = '{cve_ent}'"
-      },
       "centrar_en": {
         "schema": "cartografia_base",
         "tabla_postgis": "mexico_estados",
@@ -476,7 +467,8 @@
       "ids_override": {
         "mapa": "Mapa 1"
       },
-      "fuente": "Áreas naturales protegidas estatales. Gobierno del estado."
+      "fuente": "Áreas naturales protegidas estatales. Gobierno del estado.",
+      "zoom_resaltado": true
     },
     {
       "tabla_postgis": "regiones_terrestres_prioritarias",
@@ -492,11 +484,6 @@
       "sin_bbox_filter": true,
       "sin_basemap": true,
       "leyenda_centrada": true,
-      "recortar_a": {
-        "schema": "cartografia_base",
-        "tabla_postgis": "mexico_estados",
-        "filtro_extra": "cve_ent = '{cve_ent}'"
-      },
       "centrar_en": {
         "schema": "cartografia_base",
         "tabla_postgis": "mexico_estados",
@@ -506,7 +493,8 @@
       "ids_override": {
         "mapa": "Mapa 1"
       },
-      "fuente": "Regiones terrestres prioritarias de México. CONABIO."
+      "fuente": "Regiones terrestres prioritarias de México. CONABIO.",
+      "zoom_resaltado": true
     },
     {
       "tabla_postgis": "regiones_hidrologicas_prioritarias",
@@ -522,11 +510,6 @@
       "sin_bbox_filter": true,
       "sin_basemap": true,
       "leyenda_centrada": true,
-      "recortar_a": {
-        "schema": "cartografia_base",
-        "tabla_postgis": "mexico_estados",
-        "filtro_extra": "cve_ent = '{cve_ent}'"
-      },
       "centrar_en": {
         "schema": "cartografia_base",
         "tabla_postgis": "mexico_estados",
@@ -536,7 +519,8 @@
       "ids_override": {
         "mapa": "Mapa 1"
       },
-      "fuente": "Regiones hidrológicas prioritarias de México. CONABIO."
+      "fuente": "Regiones hidrológicas prioritarias de México. CONABIO.",
+      "zoom_resaltado": true
     },
     {
       "tabla_postgis": "aica_nacional",
@@ -551,11 +535,6 @@
       "sin_bbox_filter": true,
       "sin_basemap": true,
       "leyenda_centrada": true,
-      "recortar_a": {
-        "schema": "cartografia_base",
-        "tabla_postgis": "mexico_estados",
-        "filtro_extra": "cve_ent = '{cve_ent}'"
-      },
       "centrar_en": {
         "schema": "cartografia_base",
         "tabla_postgis": "mexico_estados",
@@ -565,7 +544,8 @@
       "ids_override": {
         "mapa": "Mapa 1"
       },
-      "fuente": "Áreas de importancia para la conservación de las aves. CONABIO."
+      "fuente": "Áreas de importancia para la conservación de las aves. CONABIO.",
+      "zoom_resaltado": true
     },
     {
       "tipo": "capas_combinadas",
