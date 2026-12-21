@@ -383,7 +383,7 @@ def _estado(project, ctx):
         c.setRenderer(QgsSingleSymbolRenderer(QgsFillSymbol.createSimple({
             "color": "0,0,0,0", "outline_color": "40,40,40,255", "outline_width": "0.6",
         })))
-        _rule_single(c, f"Límite estatal de {nombre.title()}")
+        _rule_single(c, f"Límite estatal de {_titulo_es(nombre)}")
         return c
 
     return (_capa_cacheada(project, "[estilo] Máscara fuera del estado", mascara),
@@ -794,7 +794,7 @@ def _estilizar_mapa(comp, map_item, cfg_capa, opts, ctx, log):
             info["resaltado"] = _resaltar_unidad(
                 info["tematica"], campo, ctx, opts,
                 cfg_capa.get("color_resaltado", "0,150,255"),
-                "Otras unidades ({})".format(
+                cfg_capa.get("leyenda_otras") or "Otras unidades ({})".format(
                     cfg_capa.get("titulo_capa") or info["tematica"].name()),
                 log)
             if info["resaltado"] and cfg_capa.get("zoom_resaltado") and ctx.get("geom_resaltada"):

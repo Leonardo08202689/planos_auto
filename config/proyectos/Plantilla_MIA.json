@@ -442,7 +442,8 @@
         "mapa": "Mapa 1"
       },
       "fuente": "Áreas naturales protegidas federales. CONANP.",
-      "zoom_resaltado": true
+      "zoom_resaltado": true,
+      "leyenda_otras": "Otras ANP federales"
     },
     {
       "tabla_postgis": "anp_estatales",
@@ -468,7 +469,8 @@
         "mapa": "Mapa 1"
       },
       "fuente": "Áreas naturales protegidas estatales. Gobierno del estado.",
-      "zoom_resaltado": true
+      "zoom_resaltado": true,
+      "leyenda_otras": "Otras ANP estatales"
     },
     {
       "tabla_postgis": "regiones_terrestres_prioritarias",
@@ -494,7 +496,8 @@
         "mapa": "Mapa 1"
       },
       "fuente": "Regiones terrestres prioritarias de México. CONABIO.",
-      "zoom_resaltado": true
+      "zoom_resaltado": true,
+      "leyenda_otras": "Otras regiones terrestres prioritarias"
     },
     {
       "tabla_postgis": "regiones_hidrologicas_prioritarias",
@@ -520,7 +523,8 @@
         "mapa": "Mapa 1"
       },
       "fuente": "Regiones hidrológicas prioritarias de México. CONABIO.",
-      "zoom_resaltado": true
+      "zoom_resaltado": true,
+      "leyenda_otras": "Otras regiones hidrológicas prioritarias"
     },
     {
       "tabla_postgis": "aica_nacional",
@@ -545,7 +549,8 @@
         "mapa": "Mapa 1"
       },
       "fuente": "Áreas de importancia para la conservación de las aves. CONABIO.",
-      "zoom_resaltado": true
+      "zoom_resaltado": true,
+      "leyenda_otras": "Otras AICA"
     },
     {
       "tipo": "capas_combinadas",
@@ -788,7 +793,8 @@
         "mapa": "Mapa 1"
       },
       "fuente": "CONAGUA, SIGA. Disponibilidad de agua en acuíferos, actualización 09/11/2023 (DOF).",
-      "tabla_postgis": "acuiferos_conagua_2023"
+      "tabla_postgis": "acuiferos_conagua_2023",
+      "leyenda_otras": "Otros acuíferos"
     },
     {
       "tipo": "capas_combinadas",
@@ -852,7 +858,8 @@
       "ids_override": {
         "mapa": "Mapa 1"
       },
-      "fuente": "Modelo de Ordenamiento Ecológico General del Territorio (MOEGT), SEMARNAT."
+      "fuente": "Modelo de Ordenamiento Ecológico General del Territorio (MOEGT), SEMARNAT.",
+      "leyenda_otras": "Otras unidades ambientales biofísicas"
     },
     {
       "tipo": "capas_combinadas",
