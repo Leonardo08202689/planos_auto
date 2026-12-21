@@ -40,6 +40,8 @@ from qgis.core import (
     QgsCoordinateReferenceSystem,
     QgsCoordinateTransform,
     QgsDistanceArea,
+    QgsExpression,
+    QgsExpressionContext,
     QgsFeature,
     QgsFillSymbol,
     QgsGeometry,
@@ -503,9 +505,12 @@ def _etiquetas_halo(capa, opts, tam=8.0):
     capa.triggerRepaint()
 
 
-def _resaltar_unidad(capa, campo, ctx, opts, color, otras, log):
+def _resaltar_unidad(capa, campo, ctx, opts, color, otras, log, prefijo=None, detalle=None):
     """Regla 1: la unidad que contiene al proyecto o la más cercana (con su
-    distancia); regla 2: las demás, solo contorno punteado."""
+    distancia); regla 2: las demás, solo contorno punteado. 'prefijo' y
+    'detalle' son expresiones QGIS evaluadas sobre esa unidad que se agregan
+    antes y después del nombre en la simbología (p. ej. clave y disponibilidad
+    de un acuífero)."""
     if not campo or campo not in capa.fields().names():
         return None
     centro = QgsGeometry(ctx["geom_poligono"]).centroid()
@@ -520,21 +525,30 @@ def _resaltar_unidad(capa, campo, ctx, opts, color, otras, log):
         if g is None or g.isEmpty():
             continue
         if g.contains(centro):
-            mejor = (f[campo], 0.0, QgsGeometry(g))
+            mejor = (f[campo], 0.0, QgsGeometry(g), QgsFeature(f))
             break
         cerca = g.nearestPoint(centro)
         d = da.measureLine(centro.asPoint(), cerca.asPoint()) / 1000.0
         if mejor is None or d < mejor[1]:
-            mejor = (f[campo], d, QgsGeometry(g))
+            mejor = (f[campo], d, QgsGeometry(g), QgsFeature(f))
     if mejor is None:
         return None
-    valor, dist, geom = mejor
+    valor, dist, geom, feat = mejor
     ctx["geom_resaltada"] = (geom, capa.crs())
     nombre = str(valor)
     if nombre.isupper():
         nombre = _titulo_es(nombre)
     etiqueta = (f"{nombre} (contiene al proyecto)" if dist == 0
                 else f"{nombre} (a ≈{dist:.0f} km del proyecto)")
+    ec = QgsExpressionContext()
+    ec.setFeature(feat)
+    ec.setFields(capa.fields())
+    for expr, antes in ((prefijo, True), (detalle, False)):
+        if not expr:
+            continue
+        texto = QgsExpression(expr).evaluate(ec)
+        if texto not in (None, ""):
+            etiqueta = f"{texto} {etiqueta}" if antes else f"{etiqueta}\n{str(texto)[:1].upper()}{str(texto)[1:]}"
     raiz = QgsRuleBasedRenderer.Rule(None)
     valor_sql = str(valor).replace("'", "''")
     # Relleno + contorno grueso con halo blanco (unidades chicas o delgadas:
@@ -796,7 +810,8 @@ def _estilizar_mapa(comp, map_item, cfg_capa, opts, ctx, log):
                 cfg_capa.get("color_resaltado", "0,150,255"),
                 cfg_capa.get("leyenda_otras") or "Otras unidades ({})".format(
                     cfg_capa.get("titulo_capa") or info["tematica"].name()),
-                log)
+                log, prefijo=cfg_capa.get("prefijo_resaltado"),
+                detalle=cfg_capa.get("detalle_resaltado"))
             if info["resaltado"] and cfg_capa.get("zoom_resaltado") and ctx.get("geom_resaltada"):
                 info["zoom"] = _zoom_resaltado(map_item, ctx, project)
                 # La unidad resaltada encima del velo de fuera del estado (un
