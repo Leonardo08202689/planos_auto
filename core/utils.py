@@ -58,6 +58,23 @@ _PALETAS = {
 }
 
 
+# Color fijo por grupo de suelo WRB (inspirado en la leyenda FAO/ISRIC): el
+# mismo suelo sale igual en todos los planos y grupos vecinos no se confunden.
+_COLORES_SUELO = {
+    "acrisol": "#f4b183", "alisol": "#f2d24b", "andosol": "#b35a3a",
+    "arenosol": "#f2e18c", "calcisol": "#f3e6b3", "cambisol": "#f0b05a",
+    "chernozem": "#6b4f35", "durisol": "#d1b26f", "ferralsol": "#e0663a",
+    "fluvisol": "#66c2c9", "gleysol": "#6b8fc9", "gypsisol": "#f7f0c6",
+    "histosol": "#5c4033", "kastanozem": "#a2643a", "leptosol": "#b0b0b0",
+    "lixisol": "#f7a55b", "luvisol": "#e48a5c", "nitisol": "#c25b3b",
+    "phaeozem": "#c98b3c", "planosol": "#c1a17a", "plinthosol": "#d77a2c",
+    "regosol": "#e8c4a0", "solonchak": "#e9a3c9", "solonetz": "#c99bd1",
+    "stagnosol": "#8fa9c9", "technosol": "#e07a7a", "tecnosol": "#e07a7a",
+    "umbrisol": "#7a8a5c", "vertisol": "#8c7bb3",
+    "cuerpo de agua": "#7fb6e6", "zona urbana": "#d9d9d9",
+}
+
+
 def paletas_disponibles() -> list:
     """Nombres de paletas válidos para el campo 'paleta' del JSON."""
     return list(_PALETAS)
@@ -65,6 +82,11 @@ def paletas_disponibles() -> list:
 
 def color_para_categoria(indice: int, valor: str, paleta: str = "default") -> str:
     """Devuelve un color hex '#rrggbb' de la paleta; si se agota, genera uno por hash."""
+    if paleta == "suelos":
+        nombre = str(valor).strip().lower()
+        for clave, color in _COLORES_SUELO.items():
+            if nombre.startswith(clave):
+                return color
     colores = _PALETAS.get(paleta) or _PALETAS["default"]
     if indice < len(colores):
         return colores[indice]

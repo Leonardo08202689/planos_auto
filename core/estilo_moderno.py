@@ -845,6 +845,8 @@ def _estilo_leyenda(leyenda, opts, capas, titulo=None, tam=8.0, grande=False, co
         QgsLegendRenderer.setNodeLegendStyle(
             nodo, QgsLegendStyle.Subgroup if sub else QgsLegendStyle.Hidden)
     leyenda.setTitle(titulo or "")
+    # Solo las categorías que de verdad aparecen en el mapa enlazado
+    leyenda.setLegendFilterByMapEnabled(True)
     leyenda.setFrameEnabled(False)
     leyenda.setBackgroundEnabled(False)
     leyenda.setResizeToContents(False)
